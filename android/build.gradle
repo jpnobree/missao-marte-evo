@@ -1,0 +1,84 @@
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.3.2'
+    }
+}
+    
+apply plugin: 'com.android.application'
+
+configurations {
+    natives
+}
+
+android {
+    namespace = 'br.edu.unifor.missaomarte.android'
+    compileSdk = 34
+
+    sourceSets {
+        main {
+            assets.srcDirs = [rootProject.file('assets').path]   // mesmos recursos do desktop
+            jniLibs.srcDirs = ['libs']                           // .so nativos do libGDX (copiados abaixo)
+        }
+    }
+
+    defaultConfig {
+        applicationId = 'br.edu.unifor.missaomarte'
+        minSdk = 26          // java.time (LocalDateTime) usado no ranking exige API 26
+        targetSdk = 34
+        versionCode = 1
+        versionName = '1.0'
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = false
+        }
+    }
+}
+
+repositories {
+    google()
+    mavenCentral()
+}
+
+dependencies {
+    implementation project(':core')
+    implementation "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
+
+    natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi-v7a"
+    natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-arm64-v8a"
+    natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-x86"
+    natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-x86_64"
+}
+
+// Extrai as bibliotecas nativas do libGDX (.so) para android/libs/<abi>/ antes de empacotar o APK.
+tasks.register('copyAndroidNatives') {
+    doFirst {
+        ['armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'].each { file("libs/$it/").mkdirs() }
+        configurations.natives.copy().files.each { jar ->
+            def abi = ['armeabi-v7a', 'arm64-v8a', 'x86_64', 'x86'].find { jar.name.endsWith("natives-${it}.jar") }
+            if (abi != null) {
+                copy {
+                    from zipTree(jar)
+                    into file("libs/$abi")
+                    include '*.so'
+                }
+            }
+        }
+    }
+}
+
+tasks.configureEach { tarefa ->
+    if (tarefa.name.contains('package') || tarefa.name.contains('merge') && tarefa.name.contains('JniLibFolders')) {
+        tarefa.dependsOn 'copyAndroidNatives'
+    }
+}

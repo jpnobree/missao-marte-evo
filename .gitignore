@@ -1,0 +1,11 @@
+.gradle/
+build/
+out/
+*.class
+.idea/
+*.iml
+local.properties
+ranking.json
+ranking.json.tmp
+android/libs/
+*.apk

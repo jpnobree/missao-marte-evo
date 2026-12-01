@@ -1,0 +1,32 @@
+plugins {
+    id 'application'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+dependencies {
+    implementation project(':domain')
+    testImplementation "org.junit.jupiter:junit-jupiter:$junitVersion"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+application {
+    mainClass = 'br.edu.unifor.missaomarte.console.Main'
+}
+
+// Sem isto o Scanner(System.in) não recebe o teclado com "gradlew :console:run".
+run {
+    standardInput = System.in
+    workingDir = rootProject.projectDir
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'failed', 'skipped'
+        exceptionFormat = 'full'
+    }
+}

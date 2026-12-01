@@ -1,0 +1,16 @@
+rootProject.name = 'missao-marte'
+
+include 'domain'     // regras do jogo (Java puro): modelo, serviço de partida, ranking
+include 'console'    // versão de terminal
+include 'core'       // versão gráfica compartilhada (libGDX): telas, recursos, entrada
+include 'lwjgl3'     // lançador desktop
+
+// O módulo Android só entra no build se houver Android SDK instalado; assim quem não tem o SDK
+// consegue compilar e testar o resto normalmente.
+def temAndroidSdk = System.getenv('ANDROID_HOME') != null || System.getenv('ANDROID_SDK_ROOT') != null ||
+        new File(rootDir, 'local.properties').exists()
+if (temAndroidSdk) {
+    include 'android'
+} else {
+    println 'Aviso: Android SDK não encontrado (ANDROID_HOME / local.properties); o módulo :android foi ignorado.'
+}
