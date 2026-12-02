@@ -12,28 +12,31 @@ import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector2;
 
-/** Menu inicial: piloto, modo de jogo, dificuldade, tamanho do mapa, iniciar, ranking e som. */
+/** Menu inicial: piloto (edição direta com teclado nativo), modo de jogo, dificuldade, mapa, ranking e som. */
 final class MenuScreen extends TelaBase {
     private final ConfiguracaoDePartida config;
 
-    private final Retangulo campoNome = new Retangulo(440, 548, 400, 52);
+    private final Retangulo campoNome = new Retangulo(440, 554, 400, 48);
+    private final Retangulo botaoOkNome = new Retangulo(850, 554, 72, 48);
 
     private final Retangulo[] botoesModo = {
-            new Retangulo(310, 456, 210, 48), new Retangulo(535, 456, 210, 48), new Retangulo(760, 456, 210, 48)};
+            new Retangulo(310, 466, 210, 44), new Retangulo(535, 466, 210, 44), new Retangulo(760, 466, 210, 44)};
     private final ModoDeJogo[] modos = {ModoDeJogo.CLASSICO, ModoDeJogo.CACADA, ModoDeJogo.RELAMPAGO};
 
     private final Retangulo[] botoesDificuldade = {
-            new Retangulo(340, 354, 190, 48), new Retangulo(545, 354, 190, 48), new Retangulo(750, 354, 190, 48)};
+            new Retangulo(340, 356, 190, 44), new Retangulo(545, 356, 190, 44), new Retangulo(750, 356, 190, 44)};
     private final Dificuldade[] dificuldades = {Dificuldade.FACIL, Dificuldade.MEDIO, Dificuldade.DIFICIL};
     private final String[] rotulosDificuldade = {"Fácil", "Médio", "Difícil"};
 
-    private final Retangulo menos = new Retangulo(500, 268, 60, 48);
-    private final Retangulo mais = new Retangulo(720, 268, 60, 48);
-    private final Retangulo jogar = new Retangulo(440, 184, 400, 64);
-    private final Retangulo ranking = new Retangulo(340, 108, 280, 52);
-    private final Retangulo som = new Retangulo(660, 108, 280, 52);
-    private final Retangulo sair = new Retangulo(440, 40, 400, 48);
+    private final Retangulo menos = new Retangulo(500, 266, 60, 44);
+    private final Retangulo mais = new Retangulo(720, 266, 60, 44);
+    private final Retangulo jogar = new Retangulo(440, 184, 400, 62);
+    private final Retangulo ranking = new Retangulo(340, 110, 280, 48);
+    private final Retangulo som = new Retangulo(660, 110, 280, 48);
+    private final Retangulo sair = new Retangulo(440, 44, 400, 44);
     private final boolean podeSair = Gdx.app.getType() == Application.ApplicationType.Desktop;
+
+    private boolean editandoNome = false;
     private float tempo;
 
     MenuScreen(MissaoMarteGame game) {
@@ -53,24 +56,60 @@ final class MenuScreen extends TelaBase {
 
             @Override
             public boolean keyTyped(char c) {
-                config.digitar(c);
+                if (c == '\r' || c == '\n') {
+                    if (editandoNome) encerrarEdicaoNome();
+                    return true;
+                }
+                if (c == '\b') return true;
+                if (editandoNome || podeSair) {
+                    config.digitar(c);
+                }
                 return true;
             }
 
             @Override
             public boolean keyDown(int tecla) {
-                if (tecla == Input.Keys.BACKSPACE) config.apagarUltimo();
-                else if (tecla == Input.Keys.ENTER) iniciarMissao();
-                else if (tecla == Input.Keys.ESCAPE && podeSair) Gdx.app.exit();
+                if (tecla == Input.Keys.BACKSPACE || tecla == Input.Keys.DEL) {
+                    if (editandoNome || podeSair) config.apagarUltimo();
+                } else if (tecla == Input.Keys.ENTER) {
+                    if (editandoNome) encerrarEdicaoNome();
+                    else iniciarMissao();
+                } else if (tecla == Input.Keys.ESCAPE || tecla == Input.Keys.BACK) {
+                    if (editandoNome) encerrarEdicaoNome();
+                    else if (podeSair) Gdx.app.exit();
+                }
                 return true;
             }
         });
     }
 
+    @Override
+    public void hide() {
+        encerrarEdicaoNome();
+        super.hide();
+    }
+
+    private void iniciarEdicaoNome() {
+        editandoNome = true;
+        Gdx.input.setOnscreenKeyboardVisible(true);
+        game.recursos().tocar(Recursos.Som.CLIQUE);
+    }
+
+    private void encerrarEdicaoNome() {
+        if (!editandoNome) return;
+        editandoNome = false;
+        Gdx.input.setOnscreenKeyboardVisible(false);
+    }
+
     private void tocar(float x, float y) {
         if (campoNome.contem(x, y)) {
-            pedirNome();
+            iniciarEdicaoNome();
             return;
+        }
+        if (editandoNome) {
+            encerrarEdicaoNome();
+            game.recursos().tocar(Recursos.Som.CLIQUE);
+            if (botaoOkNome.contem(x, y)) return;
         }
         for (int i = 0; i < botoesModo.length; i++) {
             if (botoesModo[i].contem(x, y)) {
@@ -105,26 +144,8 @@ final class MenuScreen extends TelaBase {
         }
     }
 
-    private void pedirNome() {
-        if (Gdx.app.getType() != Application.ApplicationType.Android) return;
-        Gdx.input.getTextInput(new Input.TextInputListener() {
-            @Override
-            public void input(final String texto) {
-                Gdx.app.postRunnable(new Runnable() {
-                    @Override
-                    public void run() {
-                        config.definirPiloto(texto);
-                    }
-                });
-            }
-
-            @Override
-            public void canceled() {
-            }
-        }, "Nome do piloto", config.piloto(), "Piloto");
-    }
-
     private void iniciarMissao() {
+        encerrarEdicaoNome();
         game.recursos().tocar(Recursos.Som.CLIQUE);
         game.trocarTela(new JogoScreen(game));
     }
@@ -139,7 +160,10 @@ final class MenuScreen extends TelaBase {
 
         ShapeRenderer f = game.formas();
         f.begin(ShapeRenderer.ShapeType.Filled);
-        caixa(campoNome, Cores.BOTAO, Cores.BORDA);
+        caixa(campoNome, editandoNome ? Cores.BOTAO_ATIVO : Cores.BOTAO, editandoNome ? Cores.AMARELO : Cores.BORDA);
+        if (editandoNome) {
+            caixa(botaoOkNome, Cores.BOTAO_ATIVO, Cores.AMARELO);
+        }
         for (int i = 0; i < botoesModo.length; i++) {
             boolean ativo = config.modo() == modos[i];
             caixa(botoesModo[i], ativo ? Cores.BOTAO_ATIVO : Cores.BOTAO, ativo ? Cores.AMARELO : Cores.BORDA);
@@ -158,39 +182,42 @@ final class MenuScreen extends TelaBase {
 
         Pincel t = game.pincel();
         game.batch().begin();
-        t.centro("MISSÃO MARTE", 640, 678, 1.85f, Cores.AMARELO);
-        t.centro("RESGATE A TRIPULAÇÃO E POUSE NA PLATAFORMA", 640, 626, 0.58f, Cores.CINZA);
+        t.centro("MISSÃO MARTE", 640, 680, 1.85f, Cores.AMARELO);
+        t.centro("RESGATE A TRIPULAÇÃO E POUSE NA PLATAFORMA", 640, 626, 0.56f, Cores.CINZA);
 
-        boolean cursor = ((int) (tempo * 2)) % 2 == 0;
+        boolean cursor = ((int) (tempo * 2.5f)) % 2 == 0;
         String nome = config.piloto();
-        if (nome.isEmpty()) {
-            t.centro(Gdx.app.getType() == Application.ApplicationType.Android ? "toque para digitar o nome" : "digite o nome do piloto",
-                    campoNome.centroX(), campoNome.centroY(), 0.65f, Cores.CINZA);
+        if (nome.isEmpty() && !editandoNome) {
+            t.centro("toque para digitar o nome", campoNome.centroX(), campoNome.centroY(), 0.64f, Cores.CINZA);
         } else {
-            t.centro(nome + (cursor ? "|" : ""), campoNome.centroX(), campoNome.centroY(), 0.85f, Cores.BRANCO);
+            String exibicao = nome + ((editandoNome || podeSair) && cursor ? "|" : "");
+            t.centro(exibicao, campoNome.centroX(), campoNome.centroY(), 0.85f, Cores.BRANCO);
+        }
+        if (editandoNome) {
+            t.centro("OK", botaoOkNome.centroX(), botaoOkNome.centroY(), 0.72f, Cores.AMARELO);
         }
 
-        t.centro("Modo de Jogo", 640, 524, 0.62f, Cores.CINZA);
+        t.centro("Modo de Jogo", 640, 532, 0.58f, Cores.CINZA);
         for (int i = 0; i < botoesModo.length; i++) {
             t.centro(modos[i].getRotulo(), botoesModo[i].centroX(), botoesModo[i].centroY(), 0.72f, Cores.BRANCO);
         }
-        t.centro(config.modo().getDescricao(), 640, 434, 0.52f, Cores.AMARELO);
+        t.centro(config.modo().getDescricao(), 640, 444, 0.50f, Cores.AMARELO);
 
-        t.centro("Dificuldade", 640, 414, 0.62f, Cores.CINZA);
+        t.centro("Dificuldade", 640, 418, 0.58f, Cores.CINZA);
         for (int i = 0; i < botoesDificuldade.length; i++) {
-            t.centro(rotulosDificuldade[i], botoesDificuldade[i].centroX(), botoesDificuldade[i].centroY(), 0.75f, Cores.BRANCO);
+            t.centro(rotulosDificuldade[i], botoesDificuldade[i].centroX(), botoesDificuldade[i].centroY(), 0.72f, Cores.BRANCO);
         }
 
-        t.centro("Tamanho do mapa", 640, 334, 0.62f, Cores.CINZA);
+        t.centro("Tamanho do mapa", 640, 332, 0.58f, Cores.CINZA);
         t.centro("-", menos.centroX(), menos.centroY(), 1.1f, Cores.BRANCO);
         t.centro("+", mais.centroX(), mais.centroY(), 1.1f, Cores.BRANCO);
         int lado = 2 * config.tamanho() + 1;
-        t.centro(lado + " x " + lado, 640, 292, 0.82f, Cores.BRANCO);
+        t.centro(lado + " x " + lado, 640, 288, 0.80f, Cores.BRANCO);
 
         t.centro("INICIAR MISSÃO", jogar.centroX(), jogar.centroY(), 0.95f, Cores.BRANCO);
-        t.centro("Ranking", ranking.centroX(), ranking.centroY(), 0.78f, Cores.BRANCO);
-        t.centro(game.recursos().somLigado() ? "Som: ligado" : "Som: desligado", som.centroX(), som.centroY(), 0.78f, Cores.BRANCO);
-        if (podeSair) t.centro("Sair", sair.centroX(), sair.centroY(), 0.75f, Cores.BRANCO);
+        t.centro("Ranking", ranking.centroX(), ranking.centroY(), 0.76f, Cores.BRANCO);
+        t.centro(game.recursos().somLigado() ? "Som: ligado" : "Som: desligado", som.centroX(), som.centroY(), 0.76f, Cores.BRANCO);
+        if (podeSair) t.centro("Sair", sair.centroX(), sair.centroY(), 0.74f, Cores.BRANCO);
         game.batch().end();
     }
 }

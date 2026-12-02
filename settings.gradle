@@ -4,6 +4,7 @@ include 'domain'     // regras do jogo (Java puro): modelo, serviço de partida,
 include 'console'    // versão de terminal
 include 'core'       // versão gráfica compartilhada (libGDX): telas, recursos, entrada
 include 'lwjgl3'     // lançador desktop
+include 'server'     // API REST Spring Boot (autenticação, histórico e ranking global)
 
 // O módulo Android só entra no build se houver Android SDK instalado; assim quem não tem o SDK
 // consegue compilar e testar o resto normalmente.
