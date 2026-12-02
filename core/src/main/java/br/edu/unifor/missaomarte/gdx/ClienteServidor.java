@@ -1,6 +1,8 @@
 package br.edu.unifor.missaomarte.gdx;
 
 import br.edu.unifor.missaomarte.model.Missao;
+import br.edu.unifor.missaomarte.model.Dificuldade;
+import br.edu.unifor.missaomarte.model.ModoDeJogo;
 import br.edu.unifor.missaomarte.model.RankingEntry;
 
 import com.badlogic.gdx.Gdx;
@@ -169,16 +171,22 @@ final class ClienteServidor {
         });
     }
 
-    void buscarRankingGlobal(Consumer<List<RankingEntry>> aoCarregar, Consumer<String> aoErro) {
-        buscarLista("/api/ranking", false, aoCarregar, aoErro);
+    void buscarRankingGlobal(ModoDeJogo modo, Dificuldade dificuldade, Consumer<List<RankingEntry>> aoCarregar,
+                             Consumer<String> aoErro) {
+        buscarLista("/api/ranking" + filtro(modo, dificuldade), false, aoCarregar, aoErro);
     }
 
-    void buscarMeuHistorico(Consumer<List<RankingEntry>> aoCarregar, Consumer<String> aoErro) {
+    void buscarMeuHistorico(ModoDeJogo modo, Dificuldade dificuldade, Consumer<List<RankingEntry>> aoCarregar,
+                            Consumer<String> aoErro) {
         if (!autenticado()) {
             aoErro.accept("Entre na sua conta para ver seu histórico.");
             return;
         }
-        buscarLista("/api/partidas/minhas", true, aoCarregar, aoErro);
+        buscarLista("/api/partidas/minhas" + filtro(modo, dificuldade), true, aoCarregar, aoErro);
+    }
+
+    private static String filtro(ModoDeJogo modo, Dificuldade dificuldade) {
+        return "?modo=" + modo.name() + "&dificuldade=" + dificuldade.name(); // nomes de enum: nada a escapar
     }
 
     private void buscarLista(String rota, boolean comToken, Consumer<List<RankingEntry>> aoCarregar, Consumer<String> aoErro) {
@@ -206,7 +214,8 @@ final class ClienteServidor {
                                     item.getInt("resgatados", 0),
                                     item.getString("dificuldade", "MEDIO"),
                                     item.getLong("duracaoSegundos", 0),
-                                    item.getInt("movimentos", 0)
+                                    item.getInt("movimentos", 0),
+                                    item.getString("modo", "CLASSICO")
                             ));
                         }
                         aoCarregar.accept(lista);

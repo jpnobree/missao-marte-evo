@@ -16,4 +16,14 @@ public interface PartidaRepository extends JpaRepository<PartidaEntity, Long> {
 
     @Query("SELECT p FROM PartidaEntity p JOIN FETCH p.jogador ORDER BY p.pontos DESC, p.duracaoSegundos ASC, p.movimentos ASC")
     List<PartidaEntity> listarRankingGlobal(Pageable pageable);
+
+    // Versões filtradas: cada modo + dificuldade tem o seu ranking (e o histórico pode ser visto do mesmo jeito).
+    @Query("SELECT p FROM PartidaEntity p JOIN FETCH p.jogador WHERE p.modo = :modo AND p.dificuldade = :dificuldade "
+            + "ORDER BY p.pontos DESC, p.duracaoSegundos ASC, p.movimentos ASC")
+    List<PartidaEntity> listarRanking(@Param("modo") String modo, @Param("dificuldade") String dificuldade, Pageable pageable);
+
+    @Query("SELECT p FROM PartidaEntity p JOIN FETCH p.jogador WHERE p.jogador = :jogador AND p.modo = :modo "
+            + "AND p.dificuldade = :dificuldade ORDER BY p.registradaEm DESC")
+    List<PartidaEntity> listarHistorico(@Param("jogador") JogadorEntity jogador, @Param("modo") String modo,
+                                        @Param("dificuldade") String dificuldade, Pageable pageable);
 }

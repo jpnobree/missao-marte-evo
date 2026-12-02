@@ -65,16 +65,26 @@ public class ApiController {
 
     @GetMapping("/partidas/minhas")
     public List<PartidaResponse> minhasPartidas(
-            @RequestHeader(value = "Authorization", required = false) String authorization) {
+            @RequestHeader(value = "Authorization", required = false) String authorization,
+            @RequestParam(required = false) String modo,
+            @RequestParam(required = false) String dificuldade) {
         JogadorEntity jogador = auth.exigirAutenticado(authorization);
-        return partidas.findByJogadorOrderByRegistradaEmDesc(jogador, PageRequest.of(0, 10))
-                .stream().map(this::paraDto).toList();
+        PageRequest pagina = PageRequest.of(0, 10);
+        List<PartidaEntity> lista = modo != null && dificuldade != null
+                ? partidas.listarHistorico(jogador, modo, dificuldade, pagina)
+                : partidas.findByJogadorOrderByRegistradaEmDesc(jogador, pagina);
+        return lista.stream().map(this::paraDto).toList();
     }
 
     @GetMapping("/ranking")
-    public List<PartidaResponse> rankingGlobal() {
-        return partidas.listarRankingGlobal(PageRequest.of(0, 10))
-                .stream().map(this::paraDto).toList();
+    public List<PartidaResponse> rankingGlobal(
+            @RequestParam(required = false) String modo,
+            @RequestParam(required = false) String dificuldade) {
+        PageRequest pagina = PageRequest.of(0, 10);
+        List<PartidaEntity> lista = modo != null && dificuldade != null
+                ? partidas.listarRanking(modo, dificuldade, pagina)
+                : partidas.listarRankingGlobal(pagina); // sem filtro: todos os modos (compatível com versões antigas)
+        return lista.stream().map(this::paraDto).toList();
     }
 
     private PartidaResponse paraDto(PartidaEntity p) {

@@ -71,7 +71,7 @@ chamada depois de um tempo parado pode levar ~1 min):
 1. **Menu → Entrar / Cadastrar**: cadastre-se ou faça login. O endereço do servidor não aparece no jogo; para usar
    outro (ex.: `http://localhost:8080` com `./gradlew :server:bootRun`), ponha a URL em `assets/servidor.txt`.
 2. Toda partida que pontua continua indo para o ranking local e, além disso, é enviada ao servidor.
-3. **Ranking**: abas *Local*, *Global* e *Meu histórico*.
+3. **Ranking**: abas *Local*, *Global* e *Meu histórico*, sempre de um **modo + dificuldade** escolhidos na tela (cada combinação tem o seu Top 5).
 
 Todas as chamadas são assíncronas (`Gdx.net`): o jogo não trava esperando o servidor, e servidor fora do ar só mostra
 um aviso. Endpoints, publicação e limitações estão em [`docs/servidor.md`](docs/servidor.md).

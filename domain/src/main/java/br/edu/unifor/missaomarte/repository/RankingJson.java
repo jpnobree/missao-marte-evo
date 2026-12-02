@@ -10,7 +10,8 @@ import java.util.Map;
 
 /**
  * Formato de uma linha do {@code ranking.json} (um objeto JSON por linha, como já gravava o jogo):
- * <pre>{"nome":"Ana","pontos":45,"dataHora":"2026-08-26 14:30:00","passageiros":5,"dificuldade":"MEDIO","duracao":42,"movimentos":28}</pre>
+ * <pre>{"nome":"Ana","pontos":45,"dataHora":"2026-08-26 14:30:00","passageiros":5,"dificuldade":"MEDIO","duracao":42,"movimentos":28,"modo":"CLASSICO"}</pre>
+ * Linhas novas também têm {@code "modo"}; sem ele, o registro é do Clássico (versões antigas).
  * Compartilhado pelo repositório de arquivo (console) e pelo de armazenamento libGDX (desktop/Android),
  * para que o formato exista em um lugar só. Aceita linhas antigas sem {@code duracao}/{@code movimentos}.
  */
@@ -26,7 +27,8 @@ public final class RankingJson {
                 + ",\"passageiros\":" + e.getPassageirosColetados()
                 + ",\"dificuldade\":" + texto(e.getDificuldade())
                 + ",\"duracao\":" + e.getDuracaoSegundos()
-                + ",\"movimentos\":" + e.getMovimentos() + "}";
+                + ",\"movimentos\":" + e.getMovimentos()
+                + ",\"modo\":" + texto(e.getModo()) + "}";
     }
 
     /** Lê todas as linhas válidas de um arquivo e devolve do maior para o menor placar (empates: ordem do arquivo). */
@@ -59,7 +61,8 @@ public final class RankingJson {
                             inteiro(campos.get("passageiros")),
                             campos.getOrDefault("dificuldade", ""),
                             longo(campos.get("duracao")),
-                            inteiro(campos.get("movimentos")));
+                            inteiro(campos.get("movimentos")),
+                            campos.getOrDefault("modo", "CLASSICO")); // linhas antigas: Clássico
                 } catch (NumberFormatException ignorada) {
                     // pontos ilegível: tenta o próximo objeto da linha
                 }

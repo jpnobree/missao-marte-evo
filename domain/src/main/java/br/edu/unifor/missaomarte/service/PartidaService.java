@@ -203,8 +203,9 @@ public class PartidaService {
         return resgatou ? ResultadoTurno.RESGATE : ResultadoTurno.CONTINUA;
     }
 
+    /** Recorde dentro do mesmo modo e dificuldade: cada combinação tem o seu ranking. */
     public boolean bateuRecorde(Missao missao) {
-        List<RankingEntry> lista = ranking.listarOrdenado();
+        List<RankingEntry> lista = top(1, missao.getModo(), missao.getDificuldade());
         return !lista.isEmpty() && missao.getPontuacaoFinal() > lista.get(0).getPontos();
     }
 
@@ -212,7 +213,17 @@ public class PartidaService {
         String dataHora = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
         ranking.salvar(new RankingEntry(missao.getPiloto(), missao.getPontuacaoFinal(), dataHora,
                 missao.getResgatadosTotais(), missao.getDificuldade().name(), missao.getDuracaoSegundos(),
-                missao.getMovimentosTotais()));
+                missao.getMovimentosTotais(), missao.getModo().name()));
+    }
+
+    /** Os {@code n} melhores de um modo e dificuldade. */
+    public List<RankingEntry> top(int n, ModoDeJogo modo, Dificuldade dificuldade) {
+        List<RankingEntry> lista = new ArrayList<>();
+        for (RankingEntry e : ranking.listarOrdenado()) {
+            if (e.getModo().equals(modo.name()) && e.getDificuldade().equals(dificuldade.name())) lista.add(e);
+            if (lista.size() == n) break;
+        }
+        return lista;
     }
 
     public List<RankingEntry> top(int n) {

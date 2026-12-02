@@ -24,7 +24,7 @@ class RankingTest {
     @Test
     void linhaTemOFormatoDocumentadoNoReadme() {
         assertEquals("{\"nome\":\"PilotoYuri\",\"pontos\":45,\"dataHora\":\"2026-08-26 14:30:00\",\"passageiros\":5,"
-                        + "\"dificuldade\":\"MEDIO\",\"duracao\":42,\"movimentos\":28}",
+                        + "\"dificuldade\":\"MEDIO\",\"duracao\":42,\"movimentos\":28,\"modo\":\"CLASSICO\"}",
                 RankingJson.formatar(new RankingEntry("PilotoYuri", 45, "2026-08-26 14:30:00", 5, "MEDIO", 42, 28)));
     }
 

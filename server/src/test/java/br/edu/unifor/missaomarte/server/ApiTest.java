@@ -102,6 +102,27 @@ class ApiTest {
     }
 
     @Test
+    void rankingEHistoricoFiltramPorModoEDificuldade() throws Exception {
+        String gil = cadastrar("gil", "senha123");
+        String classicoDificil = partida(70).replace("MEDIO", "DIFICIL").replace("INFINITO", "CLASSICO");
+        String cacadaDificil = partida(99).replace("MEDIO", "DIFICIL").replace("INFINITO", "CACADA");
+        post("/api/partidas", classicoDificil, gil).andExpect(status().isCreated());
+        post("/api/partidas", cacadaDificil, gil).andExpect(status().isCreated());
+
+        JsonNode classico = json.readTree(mvc.perform(get("/api/ranking").param("modo", "CLASSICO").param("dificuldade", "DIFICIL"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertEquals(1, classico.size(), "a partida da Caçada não entra no ranking do Clássico");
+        assertEquals(70, classico.get(0).get("pontos").asInt());
+        assertEquals("CLASSICO", classico.get(0).get("modo").asText());
+
+        JsonNode historico = json.readTree(mvc.perform(get("/api/partidas/minhas").header("Authorization", "Bearer " + gil)
+                        .param("modo", "CACADA").param("dificuldade", "DIFICIL"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertEquals(1, historico.size());
+        assertEquals(99, historico.get(0).get("pontos").asInt());
+    }
+
+    @Test
     void historicoEhDoJogadorERankingGlobalJuntaTodosOrdenado() throws Exception {
         String eva = cadastrar("eva", "senha123");
         String fabio = cadastrar("fabio", "senha123");

@@ -49,4 +49,4 @@ Os testes antigos de Clássico e Caçada continuam passando sem mudança, e os d
 - passageiros e inimigo nascem em lugares sorteados;
 - colisão empurra a nave para a casa anterior, em vez de mandá-la para a base.
 
-**Ranking:** o Top 5 é um só para todos os modos, então uma campanha longa no Infinito tende a ficar acima das partidas do Clássico.
+**Ranking:** cada modo + dificuldade tem o seu Top 5 (local, global e histórico); o jogador escolhe qual ver. Assim uma campanha longa do Infinito não empurra as partidas do Clássico para fora. Registros locais antigos, sem modo, contam como Clássico.

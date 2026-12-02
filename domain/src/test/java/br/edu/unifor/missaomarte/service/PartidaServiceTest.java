@@ -8,6 +8,7 @@ import br.edu.unifor.missaomarte.model.Professor;
 import br.edu.unifor.missaomarte.model.Inimigo;
 import br.edu.unifor.missaomarte.model.Missao;
 import br.edu.unifor.missaomarte.model.ModoDeJogo;
+import br.edu.unifor.missaomarte.model.Nave;
 import br.edu.unifor.missaomarte.model.Passageiro;
 import br.edu.unifor.missaomarte.model.RankingEntry;
 import br.edu.unifor.missaomarte.repository.RankingRepository;
@@ -470,6 +471,36 @@ class PartidaServiceTest {
         melhor.getNave().mover(2, 2);
         assertTrue(melhor.resgatarNaPosicaoDaNave(), "Prof. Silva está em (2,2)");
         assertTrue(s.bateuRecorde(melhor));
+    }
+
+    @Test
+    void rankingERecordeSaoSeparadosPorModoEDificuldade() {
+        PartidaService s = servico(1);
+        s.registrar(new Missao("Ana", Dificuldade.FACIL, ModoDeJogo.CLASSICO, new Nave("A-1", 5), 5));
+        s.registrar(new Missao("Bia", Dificuldade.FACIL, ModoDeJogo.CACADA, new Nave("A-1", 5), 5));
+        s.registrar(new Missao("Caio", Dificuldade.DIFICIL, ModoDeJogo.CACADA, new Nave("A-1", 5), 5));
+
+        List<RankingEntry> cacadaFacil = s.top(5, ModoDeJogo.CACADA, Dificuldade.FACIL);
+        assertEquals(1, cacadaFacil.size());
+        assertEquals("Bia", cacadaFacil.get(0).getNomeJogador());
+        assertEquals("CACADA", cacadaFacil.get(0).getModo());
+        assertTrue(s.top(5, ModoDeJogo.INFINITO, Dificuldade.FACIL).isEmpty());
+        assertEquals(3, s.top(5).size(), "o top sem filtro (console) continua com tudo");
+
+        // registro de outra combinação não conta como recorde a bater
+        Missao infinito = new Missao("Davi", Dificuldade.FACIL, ModoDeJogo.INFINITO, new Nave("A-1", 5), 5);
+        assertFalse(s.bateuRecorde(infinito), "primeira partida da combinação: não há recorde a bater");
+    }
+
+    @Test
+    void linhaAntigaSemModoContaComoClassico() {
+        RankingEntry e = br.edu.unifor.missaomarte.repository.RankingJson.ler(
+                "{\"nome\":\"Ana\",\"pontos\":45,\"dataHora\":\"\",\"passageiros\":5,\"dificuldade\":\"MEDIO\"}");
+        assertEquals("CLASSICO", e.getModo());
+        RankingEntry volta = br.edu.unifor.missaomarte.repository.RankingJson.ler(
+                br.edu.unifor.missaomarte.repository.RankingJson.formatar(
+                        new RankingEntry("Bia", 10, "", 5, "FACIL", 1, 2, "INFINITO")));
+        assertEquals("INFINITO", volta.getModo());
     }
 
     @Test

@@ -34,8 +34,8 @@ O APK de **debug** aceita HTTP sem TLS (`android/src/debug/AndroidManifest.xml`)
 | `POST /api/auth/cadastro` | não | `{"usuario","senha"}` → `201 {"usuario","token"}`; `409` se o nome já existe |
 | `POST /api/auth/login` | não | `{"usuario","senha"}` → `200 {"usuario","token"}`; `401` se usuário/senha não conferem |
 | `POST /api/partidas` | `Authorization: Bearer <token>` | registra uma partida e devolve a partida salva (`201`) |
-| `GET /api/partidas/minhas` | `Bearer` | as 10 últimas partidas de quem está logado |
-| `GET /api/ranking` | não | Top 10 global (pontos desc., depois menor tempo e menos movimentos) |
+| `GET /api/partidas/minhas?modo=&dificuldade=` | `Bearer` | as 10 últimas partidas de quem está logado (filtradas por modo e dificuldade, se informados) |
+| `GET /api/ranking?modo=&dificuldade=` | não | Top 10 global daquele modo e dificuldade (pontos desc., depois menor tempo e menos movimentos); sem os parâmetros, de todos |
 
 Erros sempre vêm no mesmo formato: `{"status":400,"erro":"mensagem","timestamp":"..."}`.
 
