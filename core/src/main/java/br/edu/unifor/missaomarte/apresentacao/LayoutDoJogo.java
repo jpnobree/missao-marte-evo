@@ -4,7 +4,7 @@ import java.util.Optional;
 
 /**
  * Geometria da tela de jogo em um mundo virtual de 1280x720 (paisagem, pensado para celular): barra de status no
- * topo, mapa quadrado ocupando o resto da altura no centro e D-pad translúcido à direita do mapa. Não usa libGDX, então dá para testar sem abrir janela.
+ * topo, mapa quadrado ocupando o resto da altura no centro e D-pad translúcido à esquerda do mapa. Não usa libGDX, então dá para testar sem abrir janela.
  */
 public final class LayoutDoJogo {
     public static final float LARGURA = 1280f;
@@ -39,7 +39,7 @@ public final class LayoutDoJogo {
         this.mapaX = AREA_MAPA_X + (AREA_MAPA_LADO - lado) / 2f;
         this.mapaY = AREA_MAPA_Y + (AREA_MAPA_LADO - lado) / 2f;
 
-        float cx = 1122f, cy = 160f, b = 96f, folga = 4f; // à direita do mapa, onde fica o polegar
+        float cx = 158f, cy = 160f, b = 96f, folga = 4f; // à esquerda do mapa, sob o polegar esquerdo
         botaoCima = new Retangulo(cx - b / 2, cy + b / 2 + folga, b, b);
         botaoBaixo = new Retangulo(cx - b / 2, cy - b / 2 - folga - b, b, b);
         botaoEsquerda = new Retangulo(cx - b / 2 - folga - b, cy - b / 2, b, b);

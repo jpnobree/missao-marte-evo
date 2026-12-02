@@ -38,7 +38,7 @@ class LayoutDoJogoTest {
         LayoutDoJogo l = new LayoutDoJogo(5);
         Retangulo[] bs = {l.botaoCima, l.botaoBaixo, l.botaoEsquerda, l.botaoDireita, l.botaoEsperar};
         for (Retangulo a : bs) {
-            assertTrue(a.x >= l.mapaX() + l.mapaLado() && a.x + a.largura <= LayoutDoJogo.LARGURA, "x entre o mapa e a borda");
+            assertTrue(a.x >= 0 && a.x + a.largura <= l.mapaX(), "x entre a borda e o mapa");
             assertTrue(a.y >= 0 && a.y + a.altura <= l.barra.y, "y abaixo da barra");
             assertTrue(a.largura >= 96 && a.altura >= 96, "alvo de toque grande o bastante");
         }
@@ -79,7 +79,7 @@ class LayoutDoJogoTest {
         LayoutDoJogo l = new LayoutDoJogo(3);
         assertEquals(Optional.empty(), l.comandoDoToqueNoMapa(l.mapaX() - 1, l.mapaY() + 10, 0, 0));
         assertEquals(Optional.empty(), l.comandoDoToqueNoMapa(l.mapaX() + l.mapaLado() + 1, l.mapaY() + 10, 0, 0));
-        assertEquals(Optional.empty(), l.comandoDoToqueNoMapa(1100, 300, 0, 0), "a área do D-pad não é mapa");
+        assertEquals(Optional.empty(), l.comandoDoToqueNoMapa(150, 300, 0, 0), "a área do D-pad não é mapa");
     }
 
     @Test

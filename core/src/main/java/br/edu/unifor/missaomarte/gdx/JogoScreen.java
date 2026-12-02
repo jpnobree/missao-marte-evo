@@ -195,8 +195,8 @@ final class JogoScreen extends TelaBase {
 
     private static final float BARRA_CY = LayoutDoJogo.ALTURA - LayoutDoJogo.ALTURA_BARRA / 2f;
     private final Retangulo seloFase = new Retangulo(262, BARRA_CY - 18, 150, 36);
-    // avisos na coluna vazia à esquerda do mapa, para não cobrir o jogo
-    private final Retangulo aviso = new Retangulo(16, 548, 284, 96);
+    // avisos na coluna vazia à direita do mapa (o D-pad fica à esquerda), para não cobrir o jogo
+    private final Retangulo aviso = new Retangulo(980, 548, 284, 96);
     private final Color dpadFundo = new Color(0.12f, 0.3f, 0.55f, 0.16f);
     private final Color dpadBorda = new Color(0.45f, 0.75f, 1f, 0.4f);
 

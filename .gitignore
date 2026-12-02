@@ -11,3 +11,4 @@ android/libs/
 *.apk
 data/
 server/data/
+!apk/MissaoMarte.apk
