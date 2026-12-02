@@ -1,6 +1,6 @@
 # Missão Marte — versão gráfica (libGDX) para desktop e Android
 
-**Baixar para Android:** [`apk/MissaoMarte.apk`](apk/MissaoMarte.apk) (v1.1). Copie para o celular e instale (permita
+**Baixar para Android:** [`apk/MissaoMarte.apk`](apk/MissaoMarte.apk) (v1.2). Copie para o celular e instale (permita
 "fontes desconhecidas"). É um APK de debug: o Android pode mostrar um aviso de segurança, e ele não serve para a Play Store.
 
 Evolução do jogo **Missão Marte Unifor**, de uma aplicação Java de console até um jogo gráfico com **libGDX** que roda
