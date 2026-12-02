@@ -16,6 +16,7 @@ public class Missao {
     private long inicio = System.currentTimeMillis();
     private int pontos;
     private int movimentos;
+    private int turnosDosInimigos;
     private int resgatados;
     private Passageiro ultimoResgatado;
     // Modo Infinito: número do setor e o que já foi somado nos setores concluídos antes deste.
@@ -90,10 +91,29 @@ public class Missao {
 
     public void consumirCombustivel(int quantidade) { pontos -= quantidade; }
 
+    /** Na Caçada o perseguidor anda a cada {@value #PASSO_DO_CACADOR} turnos: a nave é mais rápida e consegue fugir. */
+    public static final int PASSO_DO_CACADOR = 2;
+
+    /**
+     * Na Caçada, o caçador que acabou de bater na nave é repelido para o canto do mapa mais longe dela. Sem isso ele
+     * voltava para a casa de onde veio, muitas vezes a de um tripulante, e ficava ali de guarda para sempre.
+     */
+    public void repelirCacador() {
+        if (modo != ModoDeJogo.CACADA) return;
+        int cx = nave.getX() > 0 ? -tamanhoMapa : tamanhoMapa;
+        int cy = nave.getY() > 0 ? -tamanhoMapa : tamanhoMapa;
+        for (Inimigo i : inimigos) {
+            if (Math.abs(i.getX() - nave.getX()) + Math.abs(i.getY() - nave.getY()) <= 1) {
+                i.mover(cx - i.getX(), cy - i.getY());
+            }
+        }
+    }
+
     public void moverInimigos(Random r) {
+        turnosDosInimigos++;
         for (Inimigo i : inimigos) {
             if (modo == ModoDeJogo.CACADA) {
-                i.perseguir(nave.getX(), nave.getY(), tamanhoMapa);
+                if (turnosDosInimigos % PASSO_DO_CACADOR == 0) i.perseguir(nave.getX(), nave.getY(), tamanhoMapa);
             } else {
                 i.moverAleatorio(r, tamanhoMapa);
             }

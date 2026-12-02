@@ -511,4 +511,43 @@ class PartidaServiceTest {
         assertTrue(s.top(5).isEmpty());
         assertFalse(s.resetarRanking());
     }
+
+    // ------------------------------------------------------------ Caçada
+
+    /** Caçada sem asteroides nem passageiros sorteados, com um caçador na posição dada. */
+    private Missao cacada(int ix, int iy) {
+        Missao m = servico(1).novaMissao("T", Dificuldade.FACIL, ModoDeJogo.CACADA, 5);
+        m.getAsteroides().clear();
+        m.getInimigos().clear();
+        m.getPassageiros().clear();
+        m.adicionarInimigo(new Inimigo(ix, iy));
+        return m;
+    }
+
+    @Test
+    void cacadorAndaUmaCasaSemDiagonalACadaDoisTurnos() {
+        Missao m = cacada(3, 2);
+        m.adicionarPassageiro(new Professor("Prof. Silva", 5, 5));
+        PartidaService s = servico(1);
+        Inimigo i = m.getInimigos().get(0);
+        s.jogarTurno(m, 0, 0);
+        assertTrue(i.estaEm(3, 2), "no 1º turno o caçador descansa");
+        s.jogarTurno(m, 0, 0);
+        assertTrue(i.estaEm(2, 2), "anda só no eixo mais distante, nunca na diagonal");
+        s.jogarTurno(m, 0, 0);
+        s.jogarTurno(m, 0, 0);
+        assertTrue(i.estaEm(1, 2) || i.estaEm(2, 1));
+    }
+
+    @Test
+    void cacadorQueBateNaNaveEhRepelidoENaoFicaDeGuardaNoTripulante() {
+        Missao m = cacada(1, 3);
+        m.adicionarPassageiro(new Professor("Prof. Silva", 1, 3));
+        m.moverNave(1, 2);
+        PartidaService s = servico(1);
+        assertEquals(ResultadoTurno.COLISAO, s.jogarTurno(m, 0, 1), "o caçador está em cima do tripulante");
+        Inimigo i = m.getInimigos().get(0);
+        assertTrue(i.estaEm(-5, -5), "vai para o canto mais longe da nave");
+        assertEquals(ResultadoTurno.TODOS_A_BORDO, s.jogarTurno(m, 0, 1), "agora o resgate é possível");
+    }
 }

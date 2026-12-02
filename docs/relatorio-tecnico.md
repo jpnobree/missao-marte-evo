@@ -39,7 +39,8 @@ Tudo compila para **Java 17** com o Gradle Wrapper 8.7.
   passageiros fora do mapa e nave saindo do mapa.
 - **Mudanças intencionais de regra, todas com teste:** passageiros e inimigos nascem em posições sorteadas por todo o
   mapa (sempre alcançáveis, verificado por busca em largura); colisão empurra a nave para a casa anterior em vez de
-  mandá-la à base; o modo Relâmpago deu lugar ao Infinito.
+  mandá-la à base; o perseguidor da Caçada anda a cada 2 turnos e é repelido ao bater (antes 0 % de vitórias);
+  o modo Relâmpago deu lugar ao Infinito.
 - **Mobile first:** mundo virtual 1280×720 com `FitViewport`; na partida, o mapa ocupa quase toda a altura, com uma
   barra de status no topo e um D-pad translúcido à esquerda.
 
@@ -75,12 +76,12 @@ Tudo compila para **Java 17** com o Gradle Wrapper 8.7.
 ## 6. Testes
 | Módulo | Testes | O que cobre |
 |---|---|---|
-| `domain` | 52 | turnos, resgate, combustível, colisão, bordas, sorteio vencível, Infinito, ranking por modo, formato JSON |
+| `domain` | 54 | turnos, resgate, combustível, colisão, bordas, sorteio vencível, Caçada, Infinito, ranking por modo, formato JSON |
 | `core` | 36 | layout, toque → comando, animação, sessão de jogo, campo de texto, independência de libGDX |
 | `console` | 7 | partidas completas com entrada roteirizada |
 | `server` | 8 | cadastro/login, hash, token obrigatório, validação, histórico, ranking ordenado e filtrado (MockMvc + H2) |
 
-`./gradlew test`: **103 testes, 0 falhas**. Sem teste automatizado: as telas `gdx` e os lançadores, porque dependem
+`./gradlew test`: **105 testes, 0 falhas**. Sem teste automatizado: as telas `gdx` e os lançadores, porque dependem
 de OpenGL/Android. Foram validados manualmente no Windows (desktop e JAR fora da pasta do projeto) e
 [[modelo do celular / versão do Android]].
 

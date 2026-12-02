@@ -19,12 +19,14 @@ public class Inimigo extends EntidadeMapa implements Movel {
         mover(Math.abs(x + dx) <= limite ? dx : 0, Math.abs(y + dy) <= limite ? dy : 0);
     }
 
-    /** Move até 1 casa por eixo em direção ao alvo (alvoX, alvoY), respeitando os limites do mapa. */
+    /**
+     * Anda 1 casa em direção ao alvo, só na horizontal ou só na vertical (pelo eixo mais distante), como a nave.
+     * Antes andava nos dois eixos ao mesmo tempo (diagonal) e alcançava a nave sempre: a Caçada era invencível.
+     */
     public void perseguir(int alvoX, int alvoY, int limite) {
-        int dx = Integer.compare(alvoX, x);
-        int dy = Integer.compare(alvoY, y);
-        int nx = Math.abs(x + dx) <= limite ? dx : 0;
-        int ny = Math.abs(y + dy) <= limite ? dy : 0;
-        mover(nx, ny);
+        int dx = alvoX - x, dy = alvoY - y;
+        if (dx == 0 && dy == 0) return;
+        if (Math.abs(dx) >= Math.abs(dy)) mover(Integer.signum(dx), 0);
+        else mover(0, Integer.signum(dy)); // o alvo (a nave) está dentro do mapa, então o passo também fica
     }
 }

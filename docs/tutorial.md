@@ -15,7 +15,7 @@ Passo a passo para quem acabou de clonar o repositório. No Windows, troque `./g
 ```bash
 ./gradlew test
 ```
-Devem passar 103 testes (`domain`, `core`, `console` e `server`). Sem o Android SDK, o módulo `android` é ignorado e o
+Devem passar 105 testes (`domain`, `core`, `console` e `server`). Sem o Android SDK, o módulo `android` é ignorado e o
 resto funciona normalmente (aparece um aviso no início do build).
 
 ## 3. Jogar

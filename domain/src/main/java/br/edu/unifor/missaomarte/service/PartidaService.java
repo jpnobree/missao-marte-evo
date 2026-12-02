@@ -192,6 +192,7 @@ public class PartidaService {
                 Inimigo i = missao.getInimigos().get(k);
                 if (i.mesmaPosicao(nave)) i.mover(inimigosAntes.get(k)[0] - i.getX(), inimigosAntes.get(k)[1] - i.getY());
             }
+            missao.repelirCacador();
             return ResultadoTurno.COLISAO;
         }
 

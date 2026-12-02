@@ -63,7 +63,7 @@ nascem em lugares sorteados a cada partida. Fase 2: com todos a bordo, volte à 
 gasta 1 de combustível** (os pontos). Colidir com asteroide ou inimigo custa 1 das 3 vidas e empurra a nave de volta à casa
 de onde ela veio. Vitória: pousar com combustível > 0.
 
-Modos: **Clássico** (inimigo em patrulha aleatória), **Caçada** (inimigo persegue a nave) e **Infinito**: cada pouso abre
+Modos: **Clássico** (inimigo em patrulha aleatória), **Caçada** (inimigo persegue a nave, 1 casa a cada 2 turnos; ao bater, é repelido para longe) e **Infinito**: cada pouso abre
 um novo setor, com as vidas que sobraram e combustível novo; a cada 2 setores o nível sobe (+2 asteroides por nível e +1
 inimigo a cada 2 níveis). A campanha acaba ao perder a última vida ou o combustível, e vai para o ranking a soma dos
 pontos dos setores concluídos. Detalhes da melhoria em [`docs/melhoria.md`](docs/melhoria.md).
@@ -85,7 +85,7 @@ um aviso. Endpoints, publicação e limitações estão em [`docs/servidor.md`](
 
 | Item | Situação |
 |---|---|
-| `./gradlew test` | 103 testes passando: `domain` 52, `core` 36 (lógica de tela sem libGDX), `console` 7, `server` 8 (API com MockMvc + H2) |
+| `./gradlew test` | 105 testes passando: `domain` 54, `core` 36 (lógica de tela sem libGDX), `console` 7, `server` 8 (API com MockMvc + H2) |
 | Desktop (`:lwjgl3:run`) | jogado de ponta a ponta no Windows |
 | APK de debug | `./gradlew :android:assembleDebug` gera `android-debug.apk` |
 | Login, envio de partida e abas do ranking online | testados contra o servidor local e o publicado no Render |

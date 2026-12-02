@@ -48,3 +48,9 @@ Combustível só na fase de pouso; inimigo se move em qualquer das 8 direções 
 
 Passageiros e inimigo nascem em lugares sorteados (antes eram fixos). Colisão empurra a nave de volta à casa de onde veio, em
 vez de levá-la à base: na fase de pouso, voltar à base sem pousar deixava a nave parada no centro.
+
+**Caçada vencível.** Medido com um robô que joga 1.000 partidas por combinação: 0 % de vitórias em todas as
+dificuldades e tamanhos (Clássico: ~99 %). O perseguidor andava na diagonal a cada turno e sempre alcançava a nave, e
+depois de bater voltava para a casa de onde veio, muitas vezes a de um tripulante, que ficava impossível de resgatar.
+Agora ele anda 1 casa a cada 2 turnos, sem diagonal (`Missao.PASSO_DO_CACADOR`), e quem bate na nave é repelido para o
+canto do mapa mais longe dela. Resultado: 96 % a 99,8 % de vitórias do robô, conforme o tamanho do mapa.
