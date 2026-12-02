@@ -151,7 +151,7 @@ final class JogoScreen extends TelaBase {
         Missao m = sessao.missao();
         if (!jaEncerrada && sessao.pontuou() && game.cliente().autenticado()) {
             // Envio assíncrono: a resposta chega depois pelo postRunnable, sem travar o desenho.
-            statusOnline = "Enviando ao ranking global...";
+            statusOnline = "Carregando servidor...";
             game.cliente().enviarPartidaSeLogado(m, sessao.duracaoSegundos(), msg -> statusOnline = msg);
         }
         if (comando != Comando.ESPERAR) {

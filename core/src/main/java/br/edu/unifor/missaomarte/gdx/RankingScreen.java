@@ -136,7 +136,7 @@ final class RankingScreen extends TelaBase {
         o.direita("TEMPO", 1000, 565, 0.42f, Cores.CINZA);
         o.direita("MOVS", 1130, 565, 0.42f, Cores.CINZA);
         if (carregando) {
-            t.centro("Carregando do servidor " + game.cliente().urlBase() + "...", 640, 380, 0.7f, Cores.AZUL);
+            t.centro("Carregando servidor...", 640, 380, 0.7f, Cores.AZUL);
         } else if (top.isEmpty() && erro.isEmpty()) {
             t.centro(aba == LOCAL ? "Nenhum registro ainda. Seja o primeiro a pousar!" : "Nenhuma partida registrada no servidor.",
                     640, 380, 0.8f, Cores.CINZA);

@@ -9,16 +9,19 @@ Módulo `server`, independente do jogo (não importa `core` nem `domain`). API R
 curl http://localhost:8080/api/health
 ```
 
-No jogo: **menu → Entrar** (botão ao lado de "Ranking"). O campo *Servidor* já vem com:
+No jogo: **menu → Entrar / Cadastrar**. O jogo já sabe o endereço do servidor publicado e **nunca o mostra** ao
+jogador: enquanto espera uma resposta, só aparece "Carregando servidor...".
 
-| Onde o jogo roda | Endereço padrão | Observação |
-|---|---|---|
-| Desktop | `http://localhost:8080` | servidor na mesma máquina |
-| Emulador Android | `http://10.0.2.2:8080` | `10.0.2.2` é o `localhost` do PC visto de dentro do emulador |
-| Celular real | troque para `http://<IP-do-PC-na-rede>:8080` | PC e celular na mesma rede; libere a porta no firewall |
+Para apontar para outro servidor (ex.: testar com o local), crie `assets/servidor.txt` com a URL, sem mudar código:
 
-O endereço fica salvo nas preferências do aparelho. O app não carrega nenhum segredo: só a URL, e o token da sessão de
-quem fez login.
+| Onde o jogo roda | Conteúdo de `assets/servidor.txt` |
+|---|---|
+| Desktop | `http://localhost:8080` |
+| Emulador Android | `http://10.0.2.2:8080` (`10.0.2.2` é o `localhost` do PC visto de dentro do emulador) |
+| Celular real | `http://<IP-do-PC-na-rede>:8080` (mesma rede; libere a porta no firewall) |
+
+Sem esse arquivo, vale `https://missao-marte-server.onrender.com`. O app não carrega nenhum segredo: só a URL e o
+token da sessão de quem fez login.
 
 O APK de **debug** aceita HTTP sem TLS (`android/src/debug/AndroidManifest.xml`) para funcionar com o servidor local. O APK de
 **release** só aceita HTTPS. Para usar o release, publique o servidor atrás de HTTPS.
@@ -60,7 +63,7 @@ blueprint `render.yaml`, que cria o servidor e um **PostgreSQL gratuito** para o
 2. No [Render](https://render.com): **New → Blueprint**, escolha o repositório e confirme. Ele cria
    `missao-marte-server` (web, Docker) e `missao-marte-db` (Postgres) e liga um ao outro sozinho.
 3. Quando o deploy ficar verde, abra `https://<seu-servico>.onrender.com/api/health` → `{"status":"ok"}`.
-4. No jogo, **Conta → Servidor**: troque para `https://<seu-servico>.onrender.com`.
+4. Se o nome do serviço for outro, ponha a URL em `assets/servidor.txt` (ou em `URL_PADRAO`, em `ClienteServidor`).
 
 | Variável de ambiente | Padrão | Para que serve |
 |---|---|---|

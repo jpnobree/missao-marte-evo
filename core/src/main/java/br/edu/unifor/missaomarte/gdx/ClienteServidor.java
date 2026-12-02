@@ -3,10 +3,10 @@ package br.edu.unifor.missaomarte.gdx;
 import br.edu.unifor.missaomarte.model.Missao;
 import br.edu.unifor.missaomarte.model.RankingEntry;
 
-import com.badlogic.gdx.Application;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Net;
 import com.badlogic.gdx.Preferences;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.net.HttpRequestBuilder;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
@@ -23,43 +23,39 @@ final class ClienteServidor {
     /** O plano gratuito do Render "dorme" sem uso e leva ~1 min para acordar; 15 s não bastavam na primeira chamada. */
     private static final int TEMPO_LIMITE_MS = 75_000;
 
-    /**
-     * Endereço inicial: o servidor rodando na mesma máquina. No emulador Android, 10.0.2.2 é o "localhost" do PC.
-     * O jogador troca o endereço na tela de conta; o app não carrega nenhum segredo, só a URL.
-     */
-    static String urlPadrao() {
-        return Gdx.app.getType() == Application.ApplicationType.Android ? "http://10.0.2.2:8080" : "http://localhost:8080";
-    }
+    /** Servidor publicado (Render). O jogador nunca vê nem digita este endereço. */
+    private static final String URL_PADRAO = "https://missao-marte-server.onrender.com";
+    /** Para apontar para outro servidor (ex.: http://localhost:8080 em testes) sem mexer no código. Sem segredos. */
+    private static final String ARQUIVO_URL = "servidor.txt";
 
     private static final String PREFS = "missaomarte_online";
-    private static final String CHAVE_URL = "servidor_url";
+    private static final String CHAVE_URL_ANTIGA = "servidor_url"; // versões antigas deixavam o jogador trocar a URL
     private static final String CHAVE_USUARIO = "usuario";
     private static final String CHAVE_TOKEN = "token";
 
-    private String urlBase;
+    private final String urlBase;
     private String usuarioLogado;
     private String token;
 
     ClienteServidor() {
+        this.urlBase = lerUrl();
         Preferences p = Gdx.app.getPreferences(PREFS);
-        this.urlBase = p.getString(CHAVE_URL, urlPadrao());
         this.usuarioLogado = p.getString(CHAVE_USUARIO, "");
         this.token = p.getString(CHAVE_TOKEN, "");
+        if (p.contains(CHAVE_URL_ANTIGA)) {
+            // a sessão salva era de outro servidor: o token não vale aqui
+            if (!urlBase.equals(p.getString(CHAVE_URL_ANTIGA))) sair();
+            p.remove(CHAVE_URL_ANTIGA);
+            p.flush();
+        }
     }
 
-    String urlBase() { return urlBase; }
-
-    void definirUrlBase(String novaUrl) {
-        if (novaUrl == null || novaUrl.trim().isEmpty()) return;
-        String limpa = novaUrl.trim();
-        while (limpa.endsWith("/")) limpa = limpa.substring(0, limpa.length() - 1);
-        if (!limpa.startsWith("http://") && !limpa.startsWith("https://")) limpa = "http://" + limpa;
-        if (limpa.equals(urlBase)) return;
-        sair(); // o token só vale no servidor que o emitiu
-        this.urlBase = limpa;
-        Preferences p = Gdx.app.getPreferences(PREFS);
-        p.putString(CHAVE_URL, limpa);
-        p.flush();
+    private static String lerUrl() {
+        FileHandle f = Gdx.files.internal(ARQUIVO_URL);
+        String url = f.exists() ? f.readString("UTF-8").trim() : "";
+        if (url.isEmpty()) url = URL_PADRAO;
+        while (url.endsWith("/")) url = url.substring(0, url.length() - 1);
+        return url;
     }
 
     boolean autenticado() {
@@ -117,7 +113,7 @@ final class ClienteServidor {
 
             @Override
             public void failed(Throwable t) {
-                Gdx.app.postRunnable(() -> aoErro.accept("Servidor inacessível em " + urlBase));
+                Gdx.app.postRunnable(() -> aoErro.accept("Sem conexão com o servidor."));
             }
 
             @Override

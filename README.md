@@ -62,10 +62,11 @@ pontos dos setores concluídos. Detalhes da melhoria em [`docs/melhoria.md`](doc
 
 ## Online: conta e ranking global (opcional)
 
-Sem conta, o jogo funciona como **convidado**, como na versão-base: o Top 5 fica em `ranking.json`, só neste aparelho. Com
-o servidor no ar (`./gradlew :server:bootRun`):
-1. **Menu → Entrar**: cadastre-se ou faça login. O campo *Servidor* já vem com `http://localhost:8080` (no
-   emulador Android, `http://10.0.2.2:8080`) e pode ser trocado.
+Sem conta, o jogo funciona como **convidado**, como na versão-base: o Top 5 fica em `ranking.json`, só neste aparelho.
+O servidor está publicado no Render em `https://missao-marte-server.onrender.com` (no plano gratuito, a primeira
+chamada depois de um tempo parado pode levar ~1 min):
+1. **Menu → Entrar / Cadastrar**: cadastre-se ou faça login. O endereço do servidor não aparece no jogo; para usar
+   outro (ex.: `http://localhost:8080` com `./gradlew :server:bootRun`), ponha a URL em `assets/servidor.txt`.
 2. Toda partida que pontua continua indo para o ranking local e, além disso, é enviada ao servidor.
 3. **Ranking**: abas *Local*, *Global* e *Meu histórico*.
 

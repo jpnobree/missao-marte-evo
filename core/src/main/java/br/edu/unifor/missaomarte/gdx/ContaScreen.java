@@ -10,22 +10,21 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Vector2;
 
 /**
- * Login e cadastro no servidor, e o endereço dele. Tudo é opcional: "Voltar" segue como convidado (ranking local).
+ * Login e cadastro no servidor (o endereço nunca aparece para o jogador). Tudo é opcional: "Voltar" segue como convidado (ranking local).
  * As requisições são assíncronas ({@link ClienteServidor}); enquanto esperam, a tela continua desenhando.
  */
 final class ContaScreen extends TelaBase {
     // Pensado para celular deitado: campos na metade de cima (o teclado do sistema cobre a de baixo) e alvos grandes.
     private final Retangulo cartao = new Retangulo(140, 90, 1000, 500);
     private final Retangulo[] campos = {
-            new Retangulo(180, 440, 450, 68), new Retangulo(650, 440, 450, 68), new Retangulo(180, 330, 920, 58)};
-    private final String[] rotulos = {"USUÁRIO", "SENHA", "SERVIDOR"};
+            new Retangulo(180, 400, 450, 72), new Retangulo(650, 400, 450, 72)};
+    private final String[] rotulos = {"USUÁRIO", "SENHA"};
     private final CampoDeTexto usuario = new CampoDeTexto(12, CampoDeTexto.USUARIO, false);
     private final CampoDeTexto senha = new CampoDeTexto(64, null, true);
-    private final CampoDeTexto servidor = new CampoDeTexto(80, null, false);
-    private final CampoDeTexto[] textos = {usuario, senha, servidor};
+    private final CampoDeTexto[] textos = {usuario, senha};
 
-    private final Retangulo entrar = new Retangulo(180, 190, 450, 76);
-    private final Retangulo cadastrar = new Retangulo(650, 190, 450, 76);
+    private final Retangulo entrar = new Retangulo(180, 230, 450, 76);
+    private final Retangulo cadastrar = new Retangulo(650, 230, 450, 76);
     private final Retangulo sairDaConta = new Retangulo(390, 190, 500, 76);
     private final Retangulo voltar = new Retangulo(60, 622, 160, 60);
 
@@ -37,7 +36,6 @@ final class ContaScreen extends TelaBase {
 
     ContaScreen(MissaoMarteGame game) {
         super(game);
-        servidor.definir(game.cliente().urlBase());
         if (!game.configuracao().piloto().isEmpty()) usuario.definir(game.configuracao().piloto());
     }
 
@@ -112,10 +110,8 @@ final class ContaScreen extends TelaBase {
             return;
         }
         game.recursos().tocar(Recursos.Som.CLIQUE);
-        game.cliente().definirUrlBase(servidor.texto());
-        servidor.definir(game.cliente().urlBase());
         aguardando = true;
-        avisar(cadastro ? "Criando conta..." : "Entrando...", Cores.AZUL);
+        avisar("Carregando servidor...", Cores.AZUL);
         game.cliente().autenticar(cadastro, usuario.texto(), senha.texto(), () -> {
             aguardando = false;
             senha.definir("");
@@ -167,7 +163,6 @@ final class ContaScreen extends TelaBase {
         if (logado()) {
             t.centro("Conectado como", 640, 500, 0.6f, Cores.CINZA);
             o.centro(game.cliente().usuarioLogado(), 640, 440, 1.1f, Cores.VERDE);
-            t.centro(game.cliente().urlBase(), 640, 360, 0.5f, Cores.CINZA);
             t.centro("Sair da conta", sairDaConta.centroX(), sairDaConta.centroY(), 0.75f, Cores.BRANCO);
         } else {
             boolean cursor = ((int) (tempo * 2.5f)) % 2 == 0;
@@ -175,13 +170,12 @@ final class ContaScreen extends TelaBase {
                 Retangulo r = campos[i];
                 o.esquerda(rotulos[i], r.x, r.y + r.altura + 26, 0.38f, Cores.CINZA);
                 String visivel = textos[i].exibicao() + (i == ativo && cursor ? "|" : "");
-                float escala = i == 2 ? 0.58f : 0.78f;
-                t.esquerda(visivel, r.x + 18, r.centroY() + 11, escala, Cores.BRANCO);
+                t.esquerda(visivel, r.x + 18, r.centroY() + 11, 0.78f, Cores.BRANCO);
             }
-            t.centro(aguardando ? "Aguarde..." : "Entrar", entrar.centroX(), entrar.centroY(), 0.8f, Cores.BRANCO);
+            t.centro("Entrar", entrar.centroX(), entrar.centroY(), 0.8f, Cores.BRANCO);
             t.centro("Cadastrar", cadastrar.centroX(), cadastrar.centroY(), 0.8f, Cores.BRANCO);
         }
-        if (!status.isEmpty()) t.centro(status, 640, 140, 0.58f, corStatus);
+        if (!status.isEmpty()) t.centro(status, 640, 170, 0.58f, corStatus);
         game.batch().end();
     }
 }
