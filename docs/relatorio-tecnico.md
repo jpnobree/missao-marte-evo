@@ -93,26 +93,3 @@ de OpenGL/Android. Foram validados manualmente no Windows (desktop e JAR fora da
 5. Telas sem testes automatizados; não há música de fundo nem gesto de deslizar.
 
 Lista completa em `docs/arquitetura.md` e `docs/servidor.md`.
-
-## 8. Retrospectiva
-**O que funcionou bem**
-- Separar regra, lógica de tela e desenho desde o início: o mesmo `PartidaService` serviu ao console, ao desktop e ao
-  Android, e as mudanças de regra foram feitas com teste antes de tocar nas telas.
-- Medir os defeitos da versão-base antes de corrigir deu argumentos concretos para cada mudança.
-- Publicar o servidor cedo revelou problemas reais: nome do `Dockerfile` com minúscula, banco que sumia a cada deploy
-  e tempo de espera curto demais para o servidor acordar.
-
-**O que poderia ter sido melhor**
-- Commits grandes e concentrados no fim; o histórico não mostra bem a evolução por sprint.
-- Issues e quadro Kanban atualizados depois do trabalho, e não durante.
-- A interface foi redesenhada várias vezes (menu, conta, HUD); um protótipo para celular desde o começo teria evitado retrabalho.
-
-**O que faríamos com mais tempo**
-- Validar a partida no servidor (reenviar os comandos e recalcular a pontuação).
-- Dar mais tensão à fase 2 (combustível mais curto) e um tutorial de primeira partida dentro do jogo.
-- APK de release assinado e publicação contínua (CI rodando `./gradlew test` a cada push).
-
-## 9. Participação dos integrantes
-| Integrante | Principais entregas | Issues / PRs | Commits |
-|---|---|---|---|
-| [[nome]] | [[ ]] | [[ ]] | [[ ]] |
