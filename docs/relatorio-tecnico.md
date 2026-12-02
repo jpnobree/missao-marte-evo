@@ -1,6 +1,6 @@
 # Relatório técnico — Missão Marte
 
-**Equipe:** [[João Pedro Nobre Sousa & Paulo Levi Pontes Furtado]] · **Repositório:** https://github.com/jpnobree/missao-marte-evo ·
+**Equipe:** - João Pedro Nobre Sousa & - Paulo Levi Pontes Furtado · **Repositório:** https://github.com/jpnobree/missao-marte-evo ·
 **GitHub Project:** (https://github.com/users/jpnobree/projects/1) · **Servidor publicado:** https://missao-marte-server.onrender.com/api/health
 
 ## 1. Visão geral
