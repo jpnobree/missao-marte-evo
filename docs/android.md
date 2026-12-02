@@ -6,7 +6,7 @@
 3. Dispositivo com Android 8.0+ (API 26+) com *Depuração USB* ligada, ou um emulador (AVD) criado no Android Studio.
 
 ## Pelo Android Studio
-1. *File → Open* e escolha a pasta `missao-marte/`. Aguarde o *Gradle sync*.
+1. *File → Open* e escolha a pasta raiz do repositório. Aguarde o *Gradle sync*.
 2. O módulo `android` só aparece se o SDK for encontrado: o Android Studio cria o `local.properties` sozinho; pela linha de comando
    defina `ANDROID_HOME` ou crie `local.properties` com `sdk.dir=/caminho/do/sdk`.
 3. Escolha a configuração `android`, o dispositivo e clique em *Run*.
@@ -21,7 +21,7 @@ adb shell am start -n br.edu.unifor.missaomarte/br.edu.unifor.missaomarte.androi
 
 ## Como o jogo se adapta ao celular
 - **Paisagem** fixa (`sensorLandscape`) e tela cheia imersiva; o mundo virtual 1280×720 se ajusta a qualquer proporção (barras escuras).
-- **Controles por toque:** quatro botões grandes (100×100 unidades) mais o central (esperar) e, alternativamente, tocar no mapa
+- **Controles por toque:** D-pad translúcido à esquerda do mapa (botões de 96×96 unidades, mais o central para esperar) e, alternativamente, tocar no mapa
   para a nave andar na direção do ponto.
 - Botão **Voltar** do Android volta ao menu (`setCatchKey(Input.Keys.BACK, true)`).
 - **Ranking** no armazenamento privado do app; apagar os dados do app apaga o ranking.

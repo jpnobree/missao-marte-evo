@@ -4,8 +4,8 @@ plugins {
 
 // Java 11 de propósito: o mesmo código roda no desktop e no Android (API 26+).
 java {
-    sourceCompatibility = JavaVersion.VERSION_11
-    targetCompatibility = JavaVersion.VERSION_11
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
 }
 
 dependencies {

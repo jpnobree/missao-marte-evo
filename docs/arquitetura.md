@@ -33,7 +33,7 @@ têm nada para liberar; por isso trocar de tela não vaza memória. Texturas, fo
 | Camada | Pacote | Exemplo | Testável sem janela? |
 |---|---|---|---|
 | Regra | `domain` | `PartidaService.jogarTurno` | sim (`PartidaServiceTest`) |
-| Lógica de tela | `core/.../apresentacao` | `LayoutDoJogo` (grade ↔ pixels, toque → comando), `SessaoDeJogo` (comando → regra → mensagem/efeito), `AnimadorDePosicao`, `ConfiguracaoDePartida` | sim (30 testes) |
+| Lógica de tela | `core/.../apresentacao` | `LayoutDoJogo` (grade ↔ pixels, toque → comando), `SessaoDeJogo` (comando → regra → mensagem/efeito), `AnimadorDePosicao`, `ConfiguracaoDePartida` | sim (36 testes) |
 | Desenho e entrada | `core/.../gdx` | `JogoScreen`, `MenuScreen`, `Recursos`, `GdxRankingRepository` | não (precisa de OpenGL) |
 | Plataforma | `lwjgl3`, `android` | `Lwjgl3Launcher`, `AndroidLauncher` | não |
 

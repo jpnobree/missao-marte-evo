@@ -44,6 +44,6 @@ por **outro** integrante. Marque o que já está pronto neste pacote como *Em re
 |---|---|
 | Congelar funcionalidades e estabilizar | só correções que impeçam a demonstração |
 | Revisar README e comandos em outra máquina | alguém que não escreveu roda tudo a partir do README |
-| Relatório técnico (2–4 páginas) | usar `docs/relatorio-tecnico-rascunho.md` |
+| Relatório técnico (2–4 páginas) | `docs/relatorio-tecnico.md` |
 | Ensaiar a apresentação (10–15 min) | jogo + servidor + melhoria; plano B com evidências se algo falhar |
 | Retrospectiva e Kanban encerrado | itens não verificados documentados |

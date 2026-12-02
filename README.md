@@ -3,8 +3,11 @@
 **Baixar para Android:** [`apk/MissaoMarte.apk`](apk/MissaoMarte.apk) (v1.1). Copie para o celular e instale (permita
 "fontes desconhecidas"). É um APK de debug: o Android pode mostrar um aviso de segurança, e ele não serve para a Play Store.
 
-Evolução do jogo do repositório (`src/solidexercicio10`, versão SOLID em console) para um jogo gráfico com **libGDX**,
-que roda no **desktop** e no **Android** com o mesmo código. A versão antiga continua intacta em `src/` e `test/`.
+Evolução do jogo **Missão Marte Unifor**, de uma aplicação Java de console até um jogo gráfico com **libGDX** que roda
+no **desktop** e no **Android** com o mesmo código, com servidor de ranking em Spring Boot.
+O [projeto-base](https://github.com/marcelobezerra-dotcom/T200-ProjArqSist/tree/main/missaoMarteUnifor/projetoExtensaoFinal)
+foi usado como referência de estudo. A versão de console continua jogável no módulo `console`
+(`./gradlew :console:run`), com as mesmas regras do domínio usado pela versão gráfica.
 
 ## Módulos
 
@@ -19,12 +22,14 @@ que roda no **desktop** e no **Android** com o mesmo código. A versão antiga c
 | `assets/` | Imagens, fonte bitmap e sons (usados pelo desktop e pelo Android) | — |
 | `tools/gerar_assets.py` | Gera tudo que está em `assets/` (pode ser trocado por arte própria) | — |
 
+Passo a passo para rodar tudo (jogo, servidor, Android): [`docs/tutorial.md`](docs/tutorial.md).
+
 ## Requisitos
 
-- **JDK 17 ou mais novo** (o Gradle Wrapper baixa o Gradle 8.7).
+- **JDK 17 ou mais novo** (o Gradle Wrapper baixa o Gradle 8.7). Todos os módulos compilam para Java 17.
 - Para o Android: **Android Studio** (ou só o Android SDK com plataforma 34) — veja [`docs/android.md`](docs/android.md).
 
-## Comandos (na pasta `missao-marte/`)
+## Comandos (na raiz do repositório)
 
 | Objetivo | Comando |
 |---|---|
@@ -80,7 +85,8 @@ um aviso. Endpoints, publicação e limitações estão em [`docs/servidor.md`](
 
 | Item | Situação |
 |---|---|
-| `./gradlew test` | 100 testes passando: `domain` 50, `core` 36 (lógica de tela sem libGDX), `console` 7, `server` 7 (API com MockMvc + H2) |
+| `./gradlew test` | 103 testes passando: `domain` 52, `core` 36 (lógica de tela sem libGDX), `console` 7, `server` 8 (API com MockMvc + H2) |
 | Desktop (`:lwjgl3:run`) | jogado de ponta a ponta no Windows |
 | APK de debug | `./gradlew :android:assembleDebug` gera `android-debug.apk` |
-| Login, envio de partida e abas do ranking online | testados contra o servidor local (ver `docs/servidor.md`) |
+| Login, envio de partida e abas do ranking online | testados contra o servidor local e o publicado no Render |
+| JAR do desktop | `./gradlew :lwjgl3:dist` gera `MissaoMarte.jar`, testado fora da pasta do projeto |
