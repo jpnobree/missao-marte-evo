@@ -41,5 +41,10 @@ inimigos ainda andam).
 
 ## Mantido como estava (de propósito)
 
-Posições fixas dos 5 passageiros e do inimigo; combustível só na fase de pouso; colisão devolve a nave à base; inimigo se move
-em qualquer das 8 direções (ou fica parado); pontuação por tipo; `ranking.json` em linhas.
+Combustível só na fase de pouso; inimigo se move em qualquer das 8 direções (ou fica parado); pontuação por tipo;
+`ranking.json` em linhas.
+
+## Mudado depois
+
+Passageiros e inimigo nascem em lugares sorteados (antes eram fixos). Colisão empurra a nave de volta à casa de onde veio, em
+vez de levá-la à base: na fase de pouso, voltar à base sem pousar deixava a nave parada no centro.

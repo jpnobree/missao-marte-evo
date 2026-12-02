@@ -1,8 +1,8 @@
 package br.edu.unifor.missaomarte.model;
 
 public enum Dificuldade {
-    FACIL(5, 30, 5),
-    MEDIO(3, 20, 5),
+    FACIL(3, 30, 5),
+    MEDIO(5, 20, 5),
     DIFICIL(6, 15, 5);
 
     private final int qtdAsteroides;

@@ -1,0 +1,23 @@
+# Blueprint do Render: no painel, New > Blueprint > escolha este repositório. Cria o servidor e um Postgres gratuito.
+services:
+  - type: web
+    name: missao-marte-server
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: DB_HOST
+        fromDatabase: { name: missao-marte-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: missao-marte-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: missao-marte-db, property: database }
+      - key: DB_USER
+        fromDatabase: { name: missao-marte-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: missao-marte-db, property: password }
+
+databases:
+  - name: missao-marte-db
+    plan: free

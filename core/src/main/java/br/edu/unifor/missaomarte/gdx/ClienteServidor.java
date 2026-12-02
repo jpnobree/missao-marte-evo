@@ -3,6 +3,7 @@ package br.edu.unifor.missaomarte.gdx;
 import br.edu.unifor.missaomarte.model.Missao;
 import br.edu.unifor.missaomarte.model.RankingEntry;
 
+import com.badlogic.gdx.Application;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Net;
 import com.badlogic.gdx.Preferences;
@@ -19,7 +20,17 @@ import java.util.function.Consumer;
  * Todas as requisições rodam fora da thread de renderização e retornam via {@code Gdx.app.postRunnable}.
  */
 final class ClienteServidor {
-    static final String URL_PADRAO = "https://missao-marte-server.onrender.com";
+    /** O plano gratuito do Render "dorme" sem uso e leva ~1 min para acordar; 15 s não bastavam na primeira chamada. */
+    private static final int TEMPO_LIMITE_MS = 75_000;
+
+    /**
+     * Endereço inicial: o servidor rodando na mesma máquina. No emulador Android, 10.0.2.2 é o "localhost" do PC.
+     * O jogador troca o endereço na tela de conta; o app não carrega nenhum segredo, só a URL.
+     */
+    static String urlPadrao() {
+        return Gdx.app.getType() == Application.ApplicationType.Android ? "http://10.0.2.2:8080" : "http://localhost:8080";
+    }
+
     private static final String PREFS = "missaomarte_online";
     private static final String CHAVE_URL = "servidor_url";
     private static final String CHAVE_USUARIO = "usuario";
@@ -31,7 +42,7 @@ final class ClienteServidor {
 
     ClienteServidor() {
         Preferences p = Gdx.app.getPreferences(PREFS);
-        this.urlBase = p.getString(CHAVE_URL, URL_PADRAO);
+        this.urlBase = p.getString(CHAVE_URL, urlPadrao());
         this.usuarioLogado = p.getString(CHAVE_USUARIO, "");
         this.token = p.getString(CHAVE_TOKEN, "");
     }
@@ -42,6 +53,9 @@ final class ClienteServidor {
         if (novaUrl == null || novaUrl.trim().isEmpty()) return;
         String limpa = novaUrl.trim();
         while (limpa.endsWith("/")) limpa = limpa.substring(0, limpa.length() - 1);
+        if (!limpa.startsWith("http://") && !limpa.startsWith("https://")) limpa = "http://" + limpa;
+        if (limpa.equals(urlBase)) return;
+        sair(); // o token só vale no servidor que o emitiu
         this.urlBase = limpa;
         Preferences p = Gdx.app.getPreferences(PREFS);
         p.putString(CHAVE_URL, limpa);
@@ -82,7 +96,7 @@ final class ClienteServidor {
                 .url(urlBase + rota)
                 .header("Content-Type", "application/json")
                 .content(body)
-                .timeout(15000)
+                .timeout(TEMPO_LIMITE_MS)
                 .build();
 
         Gdx.net.sendHttpRequest(req, new Net.HttpResponseListener() {
@@ -103,7 +117,7 @@ final class ClienteServidor {
 
             @Override
             public void failed(Throwable t) {
-                Gdx.app.postRunnable(() -> aoErro.accept("Servidor inacessível (acordando Render?)"));
+                Gdx.app.postRunnable(() -> aoErro.accept("Servidor inacessível em " + urlBase));
             }
 
             @Override
@@ -114,11 +128,11 @@ final class ClienteServidor {
     void enviarPartidaSeLogado(Missao m, long duracaoSegundos, Consumer<String> feedback) {
         if (!autenticado()) return;
         String body = "{"
-                + "\"pontos\":" + m.getPontos() + ","
+                + "\"pontos\":" + m.getPontuacaoFinal() + ","
                 + "\"dificuldade\":\"" + m.getDificuldade().name() + "\","
                 + "\"modo\":\"" + m.getModo().name() + "\","
-                + "\"resgatados\":" + m.getResgatados() + ","
-                + "\"movimentos\":" + m.getMovimentos() + ","
+                + "\"resgatados\":" + m.getResgatadosTotais() + ","
+                + "\"movimentos\":" + m.getMovimentosTotais() + ","
                 + "\"duracaoSegundos\":" + duracaoSegundos
                 + "}";
 
@@ -129,7 +143,7 @@ final class ClienteServidor {
                 .header("Content-Type", "application/json")
                 .header("Authorization", "Bearer " + token)
                 .content(body)
-                .timeout(15000)
+                .timeout(TEMPO_LIMITE_MS)
                 .build();
 
         Gdx.net.sendHttpRequest(req, new Net.HttpResponseListener() {
@@ -176,7 +190,7 @@ final class ClienteServidor {
                 .newRequest()
                 .method(Net.HttpMethods.GET)
                 .url(urlBase + rota)
-                .timeout(15000);
+                .timeout(TEMPO_LIMITE_MS);
         if (comToken) builder.header("Authorization", "Bearer " + token);
 
         Gdx.net.sendHttpRequest(builder.build(), new Net.HttpResponseListener() {

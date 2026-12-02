@@ -6,13 +6,19 @@ import java.util.List;
 public class Nave extends EntidadeMapa implements Movel {
     private final String nome;
     private final int capacidade;
-    private int vidas = 3;
+    private int vidas;
     private final List<Passageiro> embarcados = new ArrayList<>();
 
     public Nave(String nome, int capacidade) {
+        this(nome, capacidade, 3);
+    }
+
+    /** Nave que já chega com {@code vidas} (no modo Infinito as vidas passam de um setor para o outro). */
+    public Nave(String nome, int capacidade, int vidas) {
         super(0, 0);
         this.nome = nome;
         this.capacidade = capacidade;
+        this.vidas = vidas;
     }
 
     public String getNome() { return nome; }
@@ -24,11 +30,6 @@ public class Nave extends EntidadeMapa implements Movel {
     public void mover(int dx, int dy) {
         x += dx;
         y += dy;
-    }
-
-    public void voltarParaBase() {
-        x = 0;
-        y = 0;
     }
 
     public void perderVida() {

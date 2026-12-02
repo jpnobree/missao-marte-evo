@@ -3,31 +3,32 @@ package br.edu.unifor.missaomarte.apresentacao;
 import java.util.Optional;
 
 /**
- * Geometria da tela de jogo em um mundo virtual de 1280x720 (paisagem): mapa quadrado à esquerda e painel
- * (status, D-pad, botões) à direita. Não usa libGDX, então dá para testar sem abrir janela.
+ * Geometria da tela de jogo em um mundo virtual de 1280x720 (paisagem, pensado para celular): barra de status no
+ * topo, mapa quadrado ocupando o resto da altura no centro e D-pad translúcido à direita do mapa. Não usa libGDX, então dá para testar sem abrir janela.
  */
 public final class LayoutDoJogo {
     public static final float LARGURA = 1280f;
     public static final float ALTURA = 720f;
     public static final float CELULA_MAXIMA = 96f;
 
-    private static final float AREA_MAPA_X = 24f;
-    private static final float AREA_MAPA_Y = 24f;
-    private static final float AREA_MAPA_LADO = 672f;
+    public static final float ALTURA_BARRA = 56f;
+    private static final float AREA_MAPA_LADO = ALTURA - ALTURA_BARRA - 16f;
+    private static final float AREA_MAPA_X = (LARGURA - AREA_MAPA_LADO) / 2f;
+    private static final float AREA_MAPA_Y = 8f;
 
     private final int tamanhoMapa;
     private final float celula;
     private final float mapaX;
     private final float mapaY;
 
-    public final Retangulo painel = new Retangulo(720f, 24f, 536f, 672f);
+    public final Retangulo barra = new Retangulo(0f, ALTURA - ALTURA_BARRA, LARGURA, ALTURA_BARRA);
     public final Retangulo botaoCima;
     public final Retangulo botaoBaixo;
     public final Retangulo botaoEsquerda;
     public final Retangulo botaoDireita;
     public final Retangulo botaoEsperar;
-    public final Retangulo botaoMenu = new Retangulo(1124f, 636f, 116f, 48f);
-    public final Retangulo botaoSom = new Retangulo(996f, 636f, 116f, 48f);
+    public final Retangulo botaoMenu = new Retangulo(1188f, 672f, 80f, 40f);
+    public final Retangulo botaoSom = new Retangulo(1100f, 672f, 80f, 40f);
 
     public LayoutDoJogo(int tamanhoMapa) {
         if (tamanhoMapa < 1) throw new IllegalArgumentException("tamanhoMapa deve ser positivo");
@@ -38,7 +39,7 @@ public final class LayoutDoJogo {
         this.mapaX = AREA_MAPA_X + (AREA_MAPA_LADO - lado) / 2f;
         this.mapaY = AREA_MAPA_Y + (AREA_MAPA_LADO - lado) / 2f;
 
-        float cx = 988f, cy = 186f, b = 100f, folga = 4f;
+        float cx = 1122f, cy = 160f, b = 96f, folga = 4f; // à direita do mapa, onde fica o polegar
         botaoCima = new Retangulo(cx - b / 2, cy + b / 2 + folga, b, b);
         botaoBaixo = new Retangulo(cx - b / 2, cy - b / 2 - folga - b, b, b);
         botaoEsquerda = new Retangulo(cx - b / 2 - folga - b, cy - b / 2, b, b);

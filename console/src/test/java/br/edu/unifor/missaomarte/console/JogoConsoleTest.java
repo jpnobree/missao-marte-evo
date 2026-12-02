@@ -1,7 +1,10 @@
 package br.edu.unifor.missaomarte.console;
 
+import br.edu.unifor.missaomarte.model.Astronauta;
 import br.edu.unifor.missaomarte.model.Dificuldade;
+import br.edu.unifor.missaomarte.model.Engenheiro;
 import br.edu.unifor.missaomarte.model.Missao;
+import br.edu.unifor.missaomarte.model.Professor;
 import br.edu.unifor.missaomarte.repository.ArquivoRankingRepository;
 import br.edu.unifor.missaomarte.service.PartidaService;
 import org.junit.jupiter.api.AfterEach;
@@ -48,6 +51,12 @@ class JogoConsoleTest {
                 Missao m = super.novaMissao(piloto, dif, tamanhoMapa);
                 m.getAsteroides().clear();
                 m.getInimigos().clear();
+                m.getPassageiros().clear(); // lugares conhecidos para o roteiro (no jogo eles são sorteados)
+                m.adicionarPassageiro(new Professor("Prof. Silva", 2, 2));
+                m.adicionarPassageiro(new Engenheiro("Eng. Souza", -2, 1));
+                m.adicionarPassageiro(new Astronauta("Astro. Yuri", 1, -2));
+                m.adicionarPassageiro(new Engenheiro("Eng. Ana", -1, -2));
+                m.adicionarPassageiro(new Astronauta("Astro. Bob", 2, -1));
                 return m;
             }
         };

@@ -9,3 +9,5 @@ ranking.json
 ranking.json.tmp
 android/libs/
 *.apk
+data/
+server/data/

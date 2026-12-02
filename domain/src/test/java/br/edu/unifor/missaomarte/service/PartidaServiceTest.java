@@ -1,9 +1,13 @@
 package br.edu.unifor.missaomarte.service;
 
 import br.edu.unifor.missaomarte.model.Asteroide;
+import br.edu.unifor.missaomarte.model.Astronauta;
 import br.edu.unifor.missaomarte.model.Dificuldade;
+import br.edu.unifor.missaomarte.model.Engenheiro;
+import br.edu.unifor.missaomarte.model.Professor;
 import br.edu.unifor.missaomarte.model.Inimigo;
 import br.edu.unifor.missaomarte.model.Missao;
+import br.edu.unifor.missaomarte.model.ModoDeJogo;
 import br.edu.unifor.missaomarte.model.Passageiro;
 import br.edu.unifor.missaomarte.model.RankingEntry;
 import br.edu.unifor.missaomarte.repository.RankingRepository;
@@ -38,11 +42,17 @@ class PartidaServiceTest {
         return new PartidaService(ranking, new Random(semente));
     }
 
-    /** Missão sem perigos, para testar movimento, resgate e pouso sem sorteio atrapalhando. */
+    /** Missão sem perigos e com passageiros em lugares conhecidos, para testar movimento, resgate e pouso. */
     private Missao limpa(Dificuldade d, int tamanho) {
         Missao m = servico(1).novaMissao("T", d, tamanho);
         m.getAsteroides().clear();
         m.getInimigos().clear();
+        m.getPassageiros().clear();
+        m.adicionarPassageiro(new Professor("Prof. Silva", 2, 2));
+        m.adicionarPassageiro(new Engenheiro("Eng. Souza", -2, 1));
+        m.adicionarPassageiro(new Astronauta("Astro. Yuri", 1, -2));
+        m.adicionarPassageiro(new Engenheiro("Eng. Ana", -1, -2));
+        m.adicionarPassageiro(new Astronauta("Astro. Bob", 2, -1));
         return m;
     }
 
@@ -89,6 +99,20 @@ class PartidaServiceTest {
         Missao m = servico(1).novaMissao("T", Dificuldade.DIFICIL, PartidaService.TAMANHO_MINIMO);
         for (Passageiro p : m.getPassageiros()) assertTrue(m.dentroDoMapa(p.getX(), p.getY()));
         for (Inimigo i : m.getInimigos()) assertTrue(m.dentroDoMapa(i.getX(), i.getY()));
+    }
+
+    @Test
+    void passageirosNascemEmQualquerParteDoMapa() {
+        Set<String> celulas = new HashSet<>();
+        for (int semente = 0; semente < 200; semente++) {
+            for (Passageiro p : servico(semente).novaMissao("T", Dificuldade.FACIL, 8).getPassageiros()) {
+                assertFalse(p.estaEm(0, 0), "passageiro na plataforma");
+                celulas.add(p.getX() + "," + p.getY());
+            }
+        }
+        assertTrue(celulas.contains("8,8") || celulas.contains("-8,-8") || celulas.contains("8,-8")
+                || celulas.contains("-8,8"), "nenhum passageiro nasceu num canto do mapa 8");
+        assertTrue(celulas.size() > 200, "passageiros concentrados em poucas células: " + celulas.size());
     }
 
     @Test
@@ -199,18 +223,152 @@ class PartidaServiceTest {
     }
 
     @Test
-    void colisaoCustaUmaVidaEMandaANaveDeVoltaParaABase() {
+    void colisaoCustaUmaVidaEEmpurraANaveParaACasaDeOndeVeio() {
         Missao m = limpa(Dificuldade.FACIL, 3);
-        m.adicionarAsteroide(new Asteroide(1, 0));
+        m.adicionarAsteroide(new Asteroide(2, 0));
         PartidaService s = servico(1);
+        s.jogarTurno(m, 1, 0);
         assertEquals(ResultadoTurno.COLISAO, s.jogarTurno(m, 1, 0));
         assertEquals(2, m.getNave().getVidas());
-        assertTrue(m.getNave().estaEm(0, 0));
+        assertTrue(m.getNave().estaEm(1, 0), "volta para (1,0), não para a base");
         assertEquals(ResultadoTurno.COLISAO, s.jogarTurno(m, 1, 0));
         assertEquals(ResultadoTurno.NAVE_DESTRUIDA, s.jogarTurno(m, 1, 0));
         assertEquals(0, m.getNave().getVidas());
         assertTrue(ResultadoTurno.NAVE_DESTRUIDA.encerraMissao());
         assertFalse(ResultadoTurno.COLISAO.encerraMissao());
+    }
+
+    @Test
+    void naveNaoAtravessaOInimigoQuandoPisaNaCasaDele() {
+        for (int semente = 0; semente < 100; semente++) {
+            Missao m = limpa(Dificuldade.FACIL, 5);
+            m.adicionarInimigo(new Inimigo(1, 0)); // patrulha aleatória: quase sempre sai da casa
+            assertEquals(ResultadoTurno.COLISAO, servico(semente).jogarTurno(m, 1, 0), "semente " + semente);
+        }
+    }
+
+    @Test
+    void colisaoNaFaseDePousoNaoLevaABaseENemTrava() {
+        Missao m = limpa(Dificuldade.MEDIO, 5); // 20 de combustível
+        PartidaService s = servico(1);
+        m.getPassageiros().clear();
+        for (int i = 0; i < 3; i++) s.jogarTurno(m, 1, 0); // (3,0): 17
+        m.adicionarAsteroide(new Asteroide(4, 0));
+        assertEquals(ResultadoTurno.COLISAO, s.jogarTurno(m, 1, 0)); // gasta só o passo
+        assertTrue(m.getNave().estaEm(3, 0));
+        assertEquals(16, m.getPontos());
+        s.jogarTurno(m, -1, 0);
+        s.jogarTurno(m, -1, 0);
+        assertEquals(ResultadoTurno.VITORIA, s.jogarTurno(m, -1, 0), "depois de bater dá para voltar e pousar");
+    }
+
+    @Test
+    void inimigoQueEntraNaCasaDaNaveRecuaENaoBateDeNovo() {
+        for (int semente = 0; semente < 200; semente++) {
+            Missao m = limpa(Dificuldade.FACIL, 5);
+            m.adicionarInimigo(new Inimigo(1, 1));
+            PartidaService s = servico(semente);
+            for (int turno = 0; turno < 10; turno++) {
+                if (s.jogarTurno(m, 0, 0) == ResultadoTurno.COLISAO) {
+                    assertTrue(m.getNave().estaEm(0, 0));
+                    assertFalse(m.naveColidiu(), "inimigo ficou em cima da nave (semente " + semente + ")");
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------ modo Infinito
+
+    /** Vence o setor sem perigos: tira passageiros, inimigos e asteroides e pousa (sai e volta à base). */
+    private static Missao vencerSetor(PartidaService s, Missao m) {
+        m.getPassageiros().clear();
+        m.getInimigos().clear();
+        m.getAsteroides().clear();
+        s.jogarTurno(m, 1, 0);
+        assertEquals(ResultadoTurno.VITORIA, s.jogarTurno(m, -1, 0));
+        return s.proximoSetor(m);
+    }
+
+    @Test
+    void proximoSetorContinuaACampanha() {
+        PartidaService s = servico(1);
+        Missao m = s.novaMissao("T", Dificuldade.MEDIO, ModoDeJogo.INFINITO, 5);
+        m.getNave().perderVida();
+        assertEquals(0, m.getPontuacaoFinal(), "nada concluído ainda");
+        Missao m2 = vencerSetor(s, m);
+        assertEquals(2, m2.getSetor());
+        assertEquals(2, m2.getNave().getVidas(), "vidas não são repostas");
+        assertTrue(m2.getNave().estaEm(0, 0));
+        assertEquals(18, m2.getPontuacaoFinal(), "20 de combustível menos os 2 passos do pouso");
+        assertEquals(20, m2.getPontos(), "o combustível recomeça");
+        assertEquals(2, m2.getMovimentosTotais());
+        assertEquals(5, m2.getPassageiros().size());
+        Missao m3 = vencerSetor(s, m2);
+        assertEquals(36, m3.getPontuacaoFinal());
+    }
+
+    @Test
+    void aCadaDoisSetoresADificuldadeSobe() {
+        assertEquals(1, PartidaService.nivelDoSetor(1));
+        assertEquals(1, PartidaService.nivelDoSetor(2));
+        assertEquals(2, PartidaService.nivelDoSetor(3));
+        assertEquals(3, PartidaService.nivelDoSetor(5));
+        PartidaService s = servico(4);
+        Missao m = s.novaMissao("T", Dificuldade.FACIL, ModoDeJogo.INFINITO, 6);
+        int[] asteroides = new int[8];
+        int[] inimigos = new int[8];
+        for (int setor = 1; setor <= 7; setor++) {
+            asteroides[setor] = m.getAsteroides().size();
+            inimigos[setor] = m.getInimigos().size();
+            m = vencerSetor(s, m);
+        }
+        assertEquals(asteroides[1], asteroides[2], "setores 1 e 2 são do nível 1");
+        assertEquals(asteroides[1] + 2, asteroides[3]);
+        assertEquals(asteroides[1] + 4, asteroides[5]);
+        assertEquals(1, inimigos[4]);
+        assertEquals(2, inimigos[5], "nível 3 ganha o segundo inimigo");
+        assertEquals(asteroides[1], Dificuldade.FACIL.getQtdAsteroides());
+    }
+
+    @Test
+    void setoresAvancadosNoMapaMinimoContinuamVenciveis() {
+        PartidaService s = servico(7);
+        Missao m = s.novaMissao("T", Dificuldade.DIFICIL, ModoDeJogo.INFINITO, PartidaService.TAMANHO_MINIMO);
+        for (int setor = 1; setor < 40; setor++) m = vencerSetor(s, m);
+        assertEquals(40, m.getSetor());
+        for (Passageiro p : m.getPassageiros()) {
+            assertNotNull(caminho(m, 0, 0, p.getX(), p.getY()), "passageiro cercado no setor 40");
+        }
+    }
+
+    @Test
+    void soOInfinitoTemSetorSeguinte() {
+        PartidaService s = servico(1);
+        assertThrows(IllegalStateException.class, () -> s.proximoSetor(s.novaMissao("T", Dificuldade.FACIL, 5)));
+    }
+
+    @Test
+    void rankingDoInfinitoGuardaOTotalDaCampanha() {
+        PartidaService s = servico(1);
+        Missao m = vencerSetor(s, s.novaMissao("T", Dificuldade.FACIL, ModoDeJogo.INFINITO, 5));
+        s.jogarTurno(m, 1, 0); // anda um pouco no setor 2 antes de cair
+        s.registrar(m);
+        assertEquals(28, s.top(1).get(0).getPontos());
+        assertEquals(3, s.top(1).get(0).getMovimentos());
+    }
+
+    @Test
+    void inimigoNasceLongeDaBase() {
+        for (int semente = 0; semente < 300; semente++) {
+            Inimigo i = servico(semente).novaMissao("T", Dificuldade.FACIL, 3).getInimigos().get(0);
+            assertTrue(Math.abs(i.getX()) + Math.abs(i.getY()) >= 3, "semente " + semente);
+        }
+    }
+
+    @Test
+    void dificuldadesMaisAltasTemMaisAsteroides() {
+        assertTrue(Dificuldade.FACIL.getQtdAsteroides() < Dificuldade.MEDIO.getQtdAsteroides());
+        assertTrue(Dificuldade.MEDIO.getQtdAsteroides() < Dificuldade.DIFICIL.getQtdAsteroides());
     }
 
     @Test

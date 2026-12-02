@@ -13,11 +13,16 @@ public class Missao {
     private final List<Passageiro> passageiros = new ArrayList<>();
     private final List<Asteroide> asteroides = new ArrayList<>();
     private final List<Inimigo> inimigos = new ArrayList<>();
-    private final long inicio = System.currentTimeMillis();
+    private long inicio = System.currentTimeMillis();
     private int pontos;
     private int movimentos;
     private int resgatados;
     private Passageiro ultimoResgatado;
+    // Modo Infinito: número do setor e o que já foi somado nos setores concluídos antes deste.
+    private int setor = 1;
+    private int pontosAnteriores;
+    private int movimentosAnteriores;
+    private int resgatadosAnteriores;
 
     public Missao(String piloto, Dificuldade dificuldade, Nave nave, int tamanhoMapa) {
         this(piloto, dificuldade, ModoDeJogo.CLASSICO, nave, tamanhoMapa);
@@ -29,9 +34,27 @@ public class Missao {
         this.modo = modo == null ? ModoDeJogo.CLASSICO : modo;
         this.nave = nave;
         this.tamanhoMapa = tamanhoMapa;
-        int base = dificuldade.getPontosIniciais();
-        this.pontos = (this.modo == ModoDeJogo.RELAMPAGO) ? Math.max(8, base / 2) : base;
+        this.pontos = dificuldade.getPontosIniciais();
     }
+
+    /** Este setor continua a campanha de {@code anterior} (concluída): soma os totais e mantém o relógio. */
+    public void continuarDe(Missao anterior) {
+        setor = anterior.setor + 1;
+        pontosAnteriores = anterior.pontosAnteriores + anterior.pontos;
+        movimentosAnteriores = anterior.getMovimentosTotais();
+        resgatadosAnteriores = anterior.getResgatadosTotais();
+        inicio = anterior.inicio;
+    }
+
+    public int getSetor() { return setor; }
+
+    /**
+     * Pontuação que vai para o ranking. No Infinito é a soma dos setores concluídos (o setor em que a nave caiu não
+     * conta); nos outros modos é o combustível que sobrou no pouso.
+     */
+    public int getPontuacaoFinal() { return modo == ModoDeJogo.INFINITO ? pontosAnteriores : pontos; }
+    public int getMovimentosTotais() { return movimentosAnteriores + movimentos; }
+    public int getResgatadosTotais() { return resgatadosAnteriores + resgatados; }
 
     public String getPiloto() { return piloto; }
     public Dificuldade getDificuldade() { return dificuldade; }
@@ -64,6 +87,8 @@ public class Missao {
     }
 
     public void consumirCombustivel() { pontos--; }
+
+    public void consumirCombustivel(int quantidade) { pontos -= quantidade; }
 
     public void moverInimigos(Random r) {
         for (Inimigo i : inimigos) {

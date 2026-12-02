@@ -68,6 +68,6 @@ Todo o resto (telas, regras, recursos) está em `core` e `domain`. O que muda po
 1. `Recursos.imagemDoPassageiro` usa `instanceof` por tipo: um passageiro novo sem sprite cai no do professor. Melhor: um método
    `getSprite()` na hierarquia, mas isso mistura apresentação ao modelo.
 2. `Missao` expõe listas mutáveis (herdado) — os testes e `SessaoDeJogo` dependem disso para montar cenários.
-3. As posições dos passageiros são fixas (herdado), então o jogo tem um só "mapa".
+3. O servidor confia na pontuação enviada pelo cliente (ver `docs/servidor.md`, seção Limitações).
 4. `Missao.getDuracaoSegundos` usa o relógio do sistema; um `Clock` injetável facilitaria testar o tempo.
 5. Não há música de fundo, nem toque de deslizar (só tocar), nem teste automatizado das telas (dependem de OpenGL).

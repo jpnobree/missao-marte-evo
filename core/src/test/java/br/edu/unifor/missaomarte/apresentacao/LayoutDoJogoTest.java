@@ -16,9 +16,10 @@ class LayoutDoJogoTest {
         LayoutDoJogo l = new LayoutDoJogo(tamanho);
         assertTrue(l.celula() <= LayoutDoJogo.CELULA_MAXIMA);
         assertTrue(l.celula() >= 30, "célula legível mesmo no maior mapa");
-        assertTrue(l.mapaX() >= 24 && l.mapaX() + l.mapaLado() <= 24 + 672 + 0.01f);
-        assertTrue(l.mapaY() >= 24 && l.mapaY() + l.mapaLado() <= 24 + 672 + 0.01f);
-        assertTrue(l.mapaX() + l.mapaLado() < l.painel.x, "o mapa não invade o painel");
+        assertTrue(l.mapaX() >= 0 && l.mapaX() + l.mapaLado() <= LayoutDoJogo.LARGURA);
+        assertTrue(l.mapaY() >= 0 && l.mapaY() + l.mapaLado() < l.barra.y, "o mapa não invade a barra de cima");
+        assertTrue(l.mapaLado() >= 600, "o mapa ocupa quase toda a altura");
+        assertEquals(LayoutDoJogo.LARGURA / 2f, l.centroX(0), 0.01f, "mapa centralizado na tela");
         assertEquals(l.centroX(0), l.mapaX() + l.mapaLado() / 2f, 0.01f, "a plataforma (0,0) fica no centro");
         assertEquals(l.centroY(0), l.mapaY() + l.mapaLado() / 2f, 0.01f);
     }
@@ -33,12 +34,12 @@ class LayoutDoJogoTest {
     }
 
     @Test
-    void botoesDoPainelNaoSeSobrepoemENemSaemDoPainel() {
+    void dpadNaoSeSobrepoeNemCobreOMapa() {
         LayoutDoJogo l = new LayoutDoJogo(5);
         Retangulo[] bs = {l.botaoCima, l.botaoBaixo, l.botaoEsquerda, l.botaoDireita, l.botaoEsperar};
         for (Retangulo a : bs) {
-            assertTrue(a.x >= l.painel.x && a.x + a.largura <= l.painel.x + l.painel.largura, "x dentro do painel");
-            assertTrue(a.y >= l.painel.y && a.y + a.altura <= l.painel.y + l.painel.altura, "y dentro do painel");
+            assertTrue(a.x >= l.mapaX() + l.mapaLado() && a.x + a.largura <= LayoutDoJogo.LARGURA, "x entre o mapa e a borda");
+            assertTrue(a.y >= 0 && a.y + a.altura <= l.barra.y, "y abaixo da barra");
             assertTrue(a.largura >= 96 && a.altura >= 96, "alvo de toque grande o bastante");
         }
         for (int i = 0; i < bs.length; i++) {
@@ -78,7 +79,7 @@ class LayoutDoJogoTest {
         LayoutDoJogo l = new LayoutDoJogo(3);
         assertEquals(Optional.empty(), l.comandoDoToqueNoMapa(l.mapaX() - 1, l.mapaY() + 10, 0, 0));
         assertEquals(Optional.empty(), l.comandoDoToqueNoMapa(l.mapaX() + l.mapaLado() + 1, l.mapaY() + 10, 0, 0));
-        assertEquals(Optional.empty(), l.comandoDoToqueNoMapa(900, 300, 0, 0), "painel não é mapa");
+        assertEquals(Optional.empty(), l.comandoDoToqueNoMapa(1100, 300, 0, 0), "a área do D-pad não é mapa");
     }
 
     @Test

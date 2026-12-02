@@ -6,6 +6,7 @@ import br.edu.unifor.missaomarte.model.Passageiro;
 
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.assets.loaders.BitmapFontLoader;
+import com.badlogic.gdx.assets.loaders.TextureLoader;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -30,21 +31,29 @@ public final class Recursos implements Disposable {
     }
 
     private static final String[] IMAGENS = {
-            "nave", "asteroide", "inimigo", "professor", "engenheiro", "astronauta", "plataforma", "solo", "fundo"};
-    private static final String FONTE = "fonts/fonte.fnt";
+            "nave", "asteroide", "inimigo", "professor", "engenheiro", "astronauta", "plataforma", "setor", "fundo",
+            "brilho", "planeta", "coracao"};
+    private static final String FONTE = "fonts/fonte.fnt";      // Exo 2 (textos)
+    private static final String TITULO = "fonts/titulo.fnt";    // Orbitron (títulos e números)
 
     private final AssetManager assets = new AssetManager();
     private boolean somLigado = true;
 
     public void carregar() {
-        for (String nome : IMAGENS) assets.load(caminho(nome), Texture.class);
+        // Os sprites têm 256 px e aparecem bem menores: mipmaps evitam serrilhado ao reduzir.
+        TextureLoader.TextureParameter mip = new TextureLoader.TextureParameter();
+        mip.genMipMaps = true;
+        mip.minFilter = Texture.TextureFilter.MipMapLinearLinear;
+        mip.magFilter = Texture.TextureFilter.Linear;
+        for (String nome : IMAGENS) assets.load(caminho(nome), Texture.class, mip);
         BitmapFontLoader.BitmapFontParameter filtro = new BitmapFontLoader.BitmapFontParameter();
-        filtro.minFilter = Texture.TextureFilter.Linear;
+        filtro.genMipMaps = true;
+        filtro.minFilter = Texture.TextureFilter.MipMapLinearLinear;
         filtro.magFilter = Texture.TextureFilter.Linear;
         assets.load(FONTE, BitmapFont.class, filtro);
+        assets.load(TITULO, BitmapFont.class, filtro);
         for (Som som : Som.values()) assets.load(som.arquivo, Sound.class);
         assets.finishLoading();
-        for (String nome : IMAGENS) imagem(nome).setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
     }
 
     private static String caminho(String nome) {
@@ -64,6 +73,10 @@ public final class Recursos implements Disposable {
 
     public BitmapFont fonte() {
         return assets.get(FONTE, BitmapFont.class);
+    }
+
+    public BitmapFont fonteTitulo() {
+        return assets.get(TITULO, BitmapFont.class);
     }
 
     public void tocar(Som som) {

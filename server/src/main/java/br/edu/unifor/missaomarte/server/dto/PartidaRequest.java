@@ -12,10 +12,11 @@ public record PartidaRequest(
         String dificuldade,
 
         @NotBlank(message = "Modo é obrigatório")
-        @Pattern(regexp = "^(CLASSICO|CACADA|RELAMPAGO)$", message = "Modo inválido")
+        @Pattern(regexp = "^(CLASSICO|CACADA|INFINITO|RELAMPAGO)$", message = "Modo inválido")
         String modo,
 
-        @Min(0) @Max(50) int resgatados,
-        @Min(1) @Max(5000) int movimentos,
+        // Limites largos o bastante para uma campanha longa do modo Infinito (5 resgates por setor).
+        @Min(0) @Max(5000) int resgatados,
+        @Min(1) @Max(100000) int movimentos,
         @Min(0) @Max(86400) long duracaoSegundos
 ) {}

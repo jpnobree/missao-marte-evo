@@ -42,7 +42,7 @@ class ApresentacaoSemLibgdxTest {
         boolean achouFora = false;
         try (Stream<Path> arquivos = Files.walk(raiz)) {
             for (Path arquivo : arquivos.filter(p -> p.toString().endsWith(".java")).collect(Collectors.toList())) {
-                if (arquivo.toString().contains("/gdx/")) continue;
+                if (arquivo.toString().replace('\\', '/').contains("/gdx/")) continue;
                 for (String linha : Files.readAllLines(arquivo, StandardCharsets.UTF_8)) {
                     if (linha.trim().startsWith("import com.badlogic.")) achouFora = true;
                 }

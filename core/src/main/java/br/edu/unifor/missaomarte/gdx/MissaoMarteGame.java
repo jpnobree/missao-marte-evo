@@ -32,7 +32,9 @@ public class MissaoMarteGame extends Game {
     private SpriteBatch batch;
     private ShapeRenderer formas;
     private Pincel pincel;
+    private Pincel pincelTitulo;
     private PartidaService servico;
+    private ClienteServidor cliente;
 
     public MissaoMarteGame(RankingRepository ranking) {
         this.ranking = ranking;
@@ -46,8 +48,12 @@ public class MissaoMarteGame extends Game {
         recursos.somLigado(Gdx.app.getPreferences(PREFERENCIAS).getBoolean(CHAVE_SOM, true));
         batch = new SpriteBatch();
         formas = new ShapeRenderer();
-        pincel = new Pincel(batch, recursos.fonte());
+        // As fontes foram geradas em 40 px e 56 px; o fator mantém as escalas das telas (pensadas para 32 px).
+        pincel = new Pincel(batch, recursos.fonte(), 32f / 40f);
+        pincelTitulo = new Pincel(batch, recursos.fonteTitulo(), 32f / 56f);
         servico = new PartidaService(ranking, new Random());
+        cliente = new ClienteServidor();
+        if (cliente.autenticado()) configuracao.definirPiloto(cliente.usuarioLogado());
         setScreen(new MenuScreen(this));
     }
 
@@ -74,9 +80,15 @@ public class MissaoMarteGame extends Game {
 
     Pincel pincel() { return pincel; }
 
+    /** Orbitron: títulos, rótulos do HUD e números. */
+    Pincel titulo() { return pincelTitulo; }
+
     PartidaService servico() { return servico; }
 
     ConfiguracaoDePartida configuracao() { return configuracao; }
+
+    /** Conta online (opcional): sem login o jogo funciona como convidado, só com o ranking local. */
+    ClienteServidor cliente() { return cliente; }
 
     @Override
     public void dispose() {

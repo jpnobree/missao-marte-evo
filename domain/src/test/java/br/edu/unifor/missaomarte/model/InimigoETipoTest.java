@@ -34,10 +34,8 @@ class InimigoETipoTest {
     }
 
     @Test
-    void naveVoltaParaABaseEPerdeVidasSemFicarNegativa() {
+    void naveNasceNaBaseEPerdeVidasSemFicarNegativa() {
         Nave n = new Nave("A", 5);
-        n.mover(2, 2);
-        n.voltarParaBase();
         assertTrue(n.estaEm(0, 0));
         for (int k = 0; k < 6; k++) n.perderVida();
         assertEquals(0, n.getVidas());
@@ -45,8 +43,8 @@ class InimigoETipoTest {
 
     @Test
     void dificuldadesTemOsParametrosDoJogo() {
-        assertEquals(5, Dificuldade.FACIL.getQtdAsteroides());
-        assertEquals(3, Dificuldade.MEDIO.getQtdAsteroides());
+        assertEquals(3, Dificuldade.FACIL.getQtdAsteroides());
+        assertEquals(5, Dificuldade.MEDIO.getQtdAsteroides());
         assertEquals(6, Dificuldade.DIFICIL.getQtdAsteroides());
         assertEquals(30, Dificuldade.FACIL.getPontosIniciais());
         assertEquals(15, Dificuldade.DIFICIL.getPontosIniciais());

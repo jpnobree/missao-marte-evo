@@ -1,7 +1,11 @@
 package br.edu.unifor.missaomarte.apresentacao;
 
 import br.edu.unifor.missaomarte.model.Asteroide;
+import br.edu.unifor.missaomarte.model.Astronauta;
 import br.edu.unifor.missaomarte.model.Dificuldade;
+import br.edu.unifor.missaomarte.model.Engenheiro;
+import br.edu.unifor.missaomarte.model.Missao;
+import br.edu.unifor.missaomarte.model.Professor;
 import br.edu.unifor.missaomarte.model.RankingEntry;
 import br.edu.unifor.missaomarte.repository.RankingRepository;
 import br.edu.unifor.missaomarte.service.PartidaService;
@@ -37,7 +41,22 @@ class SessaoDeJogoTest {
         SessaoDeJogo s = new SessaoDeJogo(new PartidaService(ranking, new Random(1)), cfg);
         s.missao().getAsteroides().clear();
         s.missao().getInimigos().clear();
+        // passageiros em lugares conhecidos (no jogo eles são sorteados)
+        s.missao().getPassageiros().clear();
+        s.missao().adicionarPassageiro(new Professor("Prof. Silva", 2, 2));
+        s.missao().adicionarPassageiro(new Engenheiro("Eng. Souza", -2, 1));
+        s.missao().adicionarPassageiro(new Astronauta("Astro. Yuri", 1, -2));
+        s.missao().adicionarPassageiro(new Engenheiro("Eng. Ana", -1, -2));
+        s.missao().adicionarPassageiro(new Astronauta("Astro. Bob", 2, -1));
         return s;
+    }
+
+    @Test
+    void oModoEscolhidoNoMenuChegaNaPartida() {
+        ConfiguracaoDePartida cfg = new ConfiguracaoDePartida();
+        cfg.modo(br.edu.unifor.missaomarte.model.ModoDeJogo.CACADA);
+        SessaoDeJogo s = new SessaoDeJogo(new PartidaService(ranking, new Random(1)), cfg);
+        assertEquals(br.edu.unifor.missaomarte.model.ModoDeJogo.CACADA, s.missao().getModo());
     }
 
     private static final Comando[] ROTEIRO_COMPLETO = {
@@ -107,6 +126,36 @@ class SessaoDeJogoTest {
         ranking.salvar(new RankingEntry("X", 1, "", 1, "FACIL", 1, 1));
         for (Comando c : ROTEIRO_COMPLETO) terceira.executar(c);
         assertTrue(terceira.bateuRecorde());
+    }
+
+    @Test
+    void noInfinitoPousarAbreOProximoSetorEQuedaRegistraACampanha() {
+        ConfiguracaoDePartida cfg = new ConfiguracaoDePartida();
+        cfg.modo(br.edu.unifor.missaomarte.model.ModoDeJogo.INFINITO);
+        cfg.dificuldade(Dificuldade.FACIL);
+        SessaoDeJogo s = new SessaoDeJogo(new PartidaService(ranking, new Random(1)), cfg);
+        Missao setor1 = s.missao();
+        setor1.getPassageiros().clear();
+        setor1.getInimigos().clear();
+        setor1.getAsteroides().clear();
+        s.executar(Comando.DIREITA);
+        Apresentacao a = s.executar(Comando.ESQUERDA);
+        assertEquals(Efeito.VITORIA, a.efeito());
+        assertTrue(a.mensagem().contains("Setor 2"), a.mensagem());
+        assertFalse(s.encerrada(), "a campanha continua");
+        assertNotSame(setor1, s.missao());
+        assertTrue(ranking.dados.isEmpty(), "só registra no fim da campanha");
+
+        Missao setor2 = s.missao();
+        setor2.getInimigos().clear();
+        setor2.getAsteroides().clear();
+        setor2.getPassageiros().clear();
+        setor2.adicionarAsteroide(new Asteroide(1, 0));
+        for (int i = 0; i < 3; i++) s.executar(Comando.DIREITA);
+        assertTrue(s.encerrada());
+        assertFalse(s.venceu());
+        assertTrue(s.registrada());
+        assertEquals(28, ranking.dados.get(0).getPontos(), "30 do Fácil menos os 2 passos do setor 1");
     }
 
     @Test

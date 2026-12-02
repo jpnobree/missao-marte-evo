@@ -1,0 +1,14 @@
+**/build/
+**/.gradle/
+.idea/
+android/
+assets/
+core/
+console/
+domain/
+lwjgl3/
+tools/
+data/
+server/data/
+local.properties
+*.apk

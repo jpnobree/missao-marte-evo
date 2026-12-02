@@ -17,31 +17,24 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import java.util.Random;
 
 /**
- * Base das telas: mundo virtual de 1280x720, fundo espacial 8-bit animado (estrelas em parallax e
- * asteroides à deriva) e componentes de interface com borda estilo arcade.
+ * Base das telas: mundo virtual de 1280x720, fundo de espaço com nebulosa e estrelas em parallax, e os
+ * componentes visuais comuns (painéis de canto chanfrado, brilhos e sprites girados).
  */
 abstract class TelaBase extends ScreenAdapter {
-    private static final int QTD_ESTRELAS = 95;
-    private static final int QTD_ASTEROIDES_FUNDO = 4;
+    private static final int QTD_ESTRELAS = 80;
 
     private static final float[] ESTRELA_X = new float[QTD_ESTRELAS];
     private static final float[] ESTRELA_Y = new float[QTD_ESTRELAS];
     private static final float[] ESTRELA_VEL = new float[QTD_ESTRELAS];
-    private static final int[] ESTRELA_TAM = new int[QTD_ESTRELAS];
+    private static final float[] ESTRELA_TAM = new float[QTD_ESTRELAS];
     private static final float[] ESTRELA_BRILHO = new float[QTD_ESTRELAS];
-
-    private static final float[] AST_X = new float[QTD_ASTEROIDES_FUNDO];
-    private static final float[] AST_Y = new float[QTD_ASTEROIDES_FUNDO];
-    private static final float[] AST_VX = new float[QTD_ASTEROIDES_FUNDO];
-    private static final float[] AST_VY = new float[QTD_ASTEROIDES_FUNDO];
-    private static final float[] AST_TAM = new float[QTD_ASTEROIDES_FUNDO];
-    private static final float[] AST_ANG = new float[QTD_ASTEROIDES_FUNDO];
     private static boolean universoInicializado = false;
     private static float relogioUniverso = 0f;
 
     protected final MissaoMarteGame game;
     protected final FitViewport viewport = new FitViewport(LayoutDoJogo.LARGURA, LayoutDoJogo.ALTURA);
     private final Vector2 toque = new Vector2();
+    private final Color tmp = new Color();
 
     TelaBase(MissaoMarteGame game) {
         this.game = game;
@@ -56,17 +49,9 @@ abstract class TelaBase extends ScreenAdapter {
             int camada = i % 3; // 0 = longe/lenta, 1 = média, 2 = perto/rápida
             ESTRELA_X[i] = rnd.nextFloat() * LayoutDoJogo.LARGURA;
             ESTRELA_Y[i] = rnd.nextFloat() * LayoutDoJogo.ALTURA;
-            ESTRELA_VEL[i] = 18f + camada * 26f + rnd.nextFloat() * 10f;
-            ESTRELA_TAM[i] = (camada == 2) ? 4 : (camada == 1 ? 3 : 2);
-            ESTRELA_BRILHO[i] = 0.45f + camada * 0.25f;
-        }
-        for (int i = 0; i < QTD_ASTEROIDES_FUNDO; i++) {
-            AST_X[i] = rnd.nextFloat() * LayoutDoJogo.LARGURA;
-            AST_Y[i] = rnd.nextFloat() * LayoutDoJogo.ALTURA;
-            AST_VX[i] = -22f - rnd.nextFloat() * 28f;
-            AST_VY[i] = -14f - rnd.nextFloat() * 20f;
-            AST_TAM[i] = 26f + (i % 3) * 14f;
-            AST_ANG[i] = rnd.nextFloat() * 360f;
+            ESTRELA_VEL[i] = 6f + camada * 10f + rnd.nextFloat() * 4f;
+            ESTRELA_TAM[i] = 1.5f + camada * 0.8f;
+            ESTRELA_BRILHO[i] = 0.35f + camada * 0.25f;
         }
     }
 
@@ -99,78 +84,88 @@ abstract class TelaBase extends ScreenAdapter {
     private static void atualizarUniverso(float dt) {
         relogioUniverso += dt;
         for (int i = 0; i < QTD_ESTRELAS; i++) {
-            ESTRELA_Y[i] -= ESTRELA_VEL[i] * dt;
-            if (ESTRELA_Y[i] < -6f) {
-                ESTRELA_Y[i] = LayoutDoJogo.ALTURA + 6f;
-                ESTRELA_X[i] = (ESTRELA_X[i] + 197f) % LayoutDoJogo.LARGURA;
-            }
-        }
-        for (int i = 0; i < QTD_ASTEROIDES_FUNDO; i++) {
-            AST_X[i] += AST_VX[i] * dt;
-            AST_Y[i] += AST_VY[i] * dt;
-            AST_ANG[i] = (AST_ANG[i] + (18f + i * 7f) * dt) % 360f;
-            if (AST_X[i] < -60f || AST_Y[i] < -60f) {
-                if ((i & 1) == 0) {
-                    AST_X[i] = LayoutDoJogo.LARGURA + 40f;
-                    AST_Y[i] = 180f + ((AST_Y[i] + 310f) % (LayoutDoJogo.ALTURA - 180f));
-                } else {
-                    AST_X[i] = 220f + ((AST_X[i] + 430f) % (LayoutDoJogo.LARGURA - 220f));
-                    AST_Y[i] = LayoutDoJogo.ALTURA + 40f;
-                }
+            ESTRELA_X[i] -= ESTRELA_VEL[i] * dt;
+            if (ESTRELA_X[i] < -4f) {
+                ESTRELA_X[i] = LayoutDoJogo.LARGURA + 4f;
+                ESTRELA_Y[i] = (ESTRELA_Y[i] + 263f) % LayoutDoJogo.ALTURA;
             }
         }
     }
 
-    /** Desenha o espaço 8-bit em movimento (deve ser chamado dentro de {@code batch.begin()}). */
+    /** Desenha o espaço (deve ser chamado dentro de {@code batch.begin()}; deixa o batch aberto). */
     protected void desenharFundo() {
         SpriteBatch b = game.batch();
-        b.setColor(0.85f, 0.88f, 1f, 1f);
-        b.draw(game.recursos().imagem("fundo"), 0, 0, LayoutDoJogo.LARGURA, LayoutDoJogo.ALTURA);
-
-        // Estrelas pixeladas em 3 camadas descendo + asteroides errantes
-        Texture asteroide = game.recursos().imagem("asteroide");
-        b.setColor(0.55f, 0.52f, 0.62f, 0.45f);
-        for (int i = 0; i < QTD_ASTEROIDES_FUNDO; i++) {
-            float s = AST_TAM[i];
-            b.draw(asteroide, AST_X[i] - s / 2f, AST_Y[i] - s / 2f, s / 2f, s / 2f, s, s, 1f, 1f, AST_ANG[i],
-                    0, 0, asteroide.getWidth(), asteroide.getHeight(), false, false);
-        }
         b.setColor(Color.WHITE);
-        b.end();
-
-        // Pixels quadrados das estrelas (estética 8-bit)
-        ShapeRenderer f = game.formas();
-        f.begin(ShapeRenderer.ShapeType.Filled);
+        b.draw(game.recursos().imagem("fundo"), 0, 0, LayoutDoJogo.LARGURA, LayoutDoJogo.ALTURA);
+        Texture luz = game.recursos().imagem("brilho");
+        b.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
         for (int i = 0; i < QTD_ESTRELAS; i++) {
-            float pisca = 0.85f + 0.15f * (float) Math.sin(relogioUniverso * 4f + i);
-            float br = Math.min(1f, ESTRELA_BRILHO[i] * pisca);
-            if (i % 7 == 0) f.setColor(br, br * 0.92f, br * 0.6f, 1f); // estrela amarelada
-            else if (i % 5 == 0) f.setColor(br * 0.7f, br * 0.9f, br, 1f); // estrela azulada
-            else f.setColor(br, br, br, 1f);
-            float t = ESTRELA_TAM[i];
-            f.rect((int) ESTRELA_X[i], (int) ESTRELA_Y[i], t, t);
+            float pisca = 0.75f + 0.25f * (float) Math.sin(relogioUniverso * 2.5f + i * 1.7f);
+            float a = ESTRELA_BRILHO[i] * pisca;
+            if (i % 7 == 0) b.setColor(1f, 0.9f, 0.7f, a);
+            else if (i % 5 == 0) b.setColor(0.7f, 0.85f, 1f, a);
+            else b.setColor(1f, 1f, 1f, a);
+            float t = ESTRELA_TAM[i] * 3f;
+            b.draw(luz, ESTRELA_X[i] - t / 2f, ESTRELA_Y[i] - t / 2f, t, t);
         }
-        f.end();
-
-        b.begin();
+        b.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        b.setColor(Color.WHITE);
     }
 
-    /** Caixa estilo botão 8-bit com borda dupla, luz superior e sombra inferior. */
+    /** Abre o ShapeRenderer com transparência ligada ({@code batch.end()} desliga o blending do OpenGL). */
+    protected ShapeRenderer abrirFormas() {
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        game.formas().begin(ShapeRenderer.ShapeType.Filled);
+        return game.formas();
+    }
+
+    /** Mancha de luz aditiva (dentro de {@code batch.begin()}). */
+    protected void brilho(float cx, float cy, float tamanho, float r, float g, float bl, float alfa) {
+        SpriteBatch b = game.batch();
+        b.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
+        b.setColor(r, g, bl, alfa);
+        b.draw(game.recursos().imagem("brilho"), cx - tamanho / 2f, cy - tamanho / 2f, tamanho, tamanho);
+        b.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        b.setColor(Color.WHITE);
+    }
+
+    /** Sprite quadrado centrado em (cx,cy), girado {@code graus} no sentido anti-horário. */
+    protected void sprite(Texture t, float cx, float cy, float lado, float graus) {
+        game.batch().draw(t, cx - lado / 2f, cy - lado / 2f, lado / 2f, lado / 2f, lado, lado, 1f, 1f, graus,
+                0, 0, t.getWidth(), t.getHeight(), false, false);
+    }
+
+    /**
+     * Painel/botão sci-fi: fundo translúcido com cantos chanfrados, contorno fino e cantos acesos na cor da borda.
+     * Deve ser chamado dentro de {@code formas.begin(Filled)}.
+     */
     protected void caixa(Retangulo r, Color fundo, Color borda) {
         ShapeRenderer f = game.formas();
-        // Contorno externo escuro
-        f.setColor(0.02f, 0.03f, 0.07f, 1f);
-        f.rect(r.x - 4, r.y - 4, r.largura + 8, r.altura + 8);
-        // Borda principal
-        f.setColor(borda);
-        f.rect(r.x - 2, r.y - 2, r.largura + 4, r.altura + 4);
-        // Preenchimento
+        float c = Math.min(14f, Math.min(r.largura, r.altura) * 0.28f);
+        float x0 = r.x, y0 = r.y, x1 = r.x + r.largura, y1 = r.y + r.altura;
+        // contorno do polígono: chanfro no canto superior esquerdo e no inferior direito
+        float[] v = {x0, y0, x1 - c, y0, x1, y0 + c, x1, y1, x0 + c, y1, x0, y1 - c};
+        float cx = r.centroX(), cy = r.centroY();
+
         f.setColor(fundo);
-        f.rect(r.x, r.y, r.largura, r.altura);
-        // Chanfro 8-bit: brilho no topo e sombra na base
-        f.setColor(Math.min(1f, fundo.r + 0.16f), Math.min(1f, fundo.g + 0.16f), Math.min(1f, fundo.b + 0.22f), 1f);
-        f.rect(r.x, r.y + r.altura - 4, r.largura, 4);
-        f.setColor(Math.max(0f, fundo.r - 0.10f), Math.max(0f, fundo.g - 0.10f), Math.max(0f, fundo.b - 0.12f), 1f);
-        f.rect(r.x, r.y, r.largura, 4);
+        for (int i = 0; i < v.length; i += 2) {
+            int j = (i + 2) % v.length;
+            f.triangle(cx, cy, v[i], v[i + 1], v[j], v[j + 1]);
+        }
+        f.setColor(tmp.set(borda.r, borda.g, borda.b, 0.5f * borda.a));
+        for (int i = 0; i < v.length; i += 2) {
+            int j = (i + 2) % v.length;
+            f.rectLine(v[i], v[i + 1], v[j], v[j + 1], 1.5f);
+        }
+        // cantos acesos
+        f.setColor(borda);
+        float l = Math.min(22f, r.largura / 4f);
+        f.rectLine(x1 - l, y1 - 1f, x1, y1 - 1f, 3f);
+        f.rectLine(x1 - 1f, y1, x1 - 1f, y1 - l, 3f);
+        f.rectLine(x0, y0 + 1f, x0 + l, y0 + 1f, 3f);
+        f.rectLine(x0 + 1f, y0, x0 + 1f, y0 + l, 3f);
+        f.rectLine(x0, y1 - c, x0 + c, y1, 3f);
+        f.rectLine(x1 - c, y0, x1, y0 + c, 3f);
     }
 }

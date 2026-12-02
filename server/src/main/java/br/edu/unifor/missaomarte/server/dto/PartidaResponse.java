@@ -1,21 +1,14 @@
 package br.edu.unifor.missaomarte.server.dto;
 
-import jakarta.validation.constraints.*;
-
-public record PartidaRequest(
-        @Min(value = 1, message = "Pontuação deve ser positiva")
-        @Max(value = 10000, message = "Pontuação fora do limite esperado")
+/** Partida como sai da API (nunca a entidade JPA): sem dados do jogador além do nome de usuário. */
+public record PartidaResponse(
+        Long id,
+        String piloto,
         int pontos,
-
-        @NotBlank(message = "Dificuldade é obrigatória")
-        @Pattern(regexp = "^(FACIL|MEDIO|DIFICIL)$", message = "Dificuldade inválida")
         String dificuldade,
-
-        @NotBlank(message = "Modo é obrigatório")
-        @Pattern(regexp = "^(CLASSICO|CACADA|RELAMPAGO)$", message = "Modo inválido")
         String modo,
-
-        @Min(0) @Max(50) int resgatados,
-        @Min(1) @Max(5000) int movimentos,
-        @Min(0) @Max(86400) long duracaoSegundos
+        int resgatados,
+        int movimentos,
+        long duracaoSegundos,
+        String registradaEm
 ) {}

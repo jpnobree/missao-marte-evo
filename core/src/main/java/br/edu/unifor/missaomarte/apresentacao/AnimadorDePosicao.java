@@ -25,7 +25,7 @@ public final class AnimadorDePosicao {
         alvoY = novoY;
     }
 
-    /** Vai direto, sem deslizar (ex.: nave voltando à base depois de uma colisão). */
+    /** Vai direto, sem deslizar (ex.: nave empurrada de volta depois de uma colisão). */
     public void teleportar(float novoX, float novoY) {
         x = alvoX = novoX;
         y = alvoY = novoY;
