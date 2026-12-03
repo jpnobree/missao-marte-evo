@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missão Marte — Relatório</title>
+<style>
+  :root {
+    --bg: #0b1622; --card: #0f2030; --card2: #12263a; --line: #1f3a52;
+    --txt: #c9d6e2; --forte: #eef4f8; --dim: #7d93a8;
+    --ciano: #3fd6e8; --laranja: #ff9d3b; --vermelho: #ff5a5a;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--txt);
+         font: 16px/1.65 system-ui, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 48px 24px 32px; }
+  h1, h2, h3 { color: var(--forte); line-height: 1.15; margin: 0; }
+  h1 { font-size: clamp(2rem, 6vw, 3.1rem); font-weight: 800; margin: 10px 0 14px; }
+  h1 em { font-style: normal; color: var(--ciano); }
+  h2 { font-size: 1.45rem; font-weight: 800; margin: 4px 0 14px; }
+  h3 { font-size: 1.05rem; color: var(--ciano); margin-bottom: 8px; }
+  section { margin-top: 52px; }
+  .rotulo { font: 600 .72rem/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--ciano); }
+  .topo .rotulo { color: var(--laranja); }
+  .lead { color: var(--dim); font-size: 1.06rem; max-width: 640px; }
+  .equipe { color: var(--dim); font-size: .92rem; margin-top: 10px; }
+  .equipe b { color: var(--txt); }
+  .botoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+  .btn { display: inline-block; padding: 11px 18px; border-radius: 6px; font-weight: 600; text-decoration: none; }
+  .btn.cheio { background: var(--laranja); color: #1b1006; }
+  .btn.vazio { border: 1px solid var(--line); color: var(--txt); }
+  b { color: var(--forte); }
+  code { font: .86em var(--mono); color: var(--ciano); background: #0a2233; padding: 1px 6px; border-radius: 4px; }
+  a { color: var(--ciano); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+  .card.destaque { border-color: var(--laranja); }
+  .card .rotulo { font-size: .64rem; color: var(--dim); }
+  .card.destaque .rotulo { color: var(--laranja); }
+  .card ul { margin: 0; padding-left: 18px; font-size: .93rem; }
+  .card li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card);
+          border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: .94rem; }
+  th { font: 600 .7rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim);
+       text-align: left; background: var(--card2); }
+  th, td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.num { color: var(--laranja); font-weight: 700; font-family: var(--mono); }
+  .aviso { border-left: 3px solid var(--laranja); padding: 4px 16px; color: var(--dim); margin: 18px 0; }
+  .barras { display: grid; gap: 10px; margin-top: 16px; }
+  .barra { display: grid; grid-template-columns: 150px 1fr 64px; gap: 12px; align-items: center; font-size: .9rem; }
+  .trilho { height: 12px; background: #0a1a28; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+  .trilho i { display: block; height: 100%; background: var(--ciano); }
+  .trilho i.ruim { background: var(--vermelho); min-width: 3px; }
+  .barra span:last-child { font-family: var(--mono); color: var(--forte); text-align: right; }
+  .grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 420px; margin-top: 14px; }
+  .grade div { background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: 8px;
+               font: .72rem var(--mono); text-align: center; color: var(--dim); }
+  .grade div b { display: block; color: var(--ciano); font-size: .8rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 40px; }
+  footer { margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--dim); font-size: .85rem; }
+  @media (max-width: 560px) { .barra { grid-template-columns: 110px 1fr 56px; } }
+</style>
+</head>
+<body>
+<main>
+
+<header class="topo">
+  <div class="rotulo">Missão Marte · Projeto e Arquitetura de Sistemas · Unifor</div>
+  <h1>Do console ao <em>celular</em></h1>
+  <p class="lead">O Missão Marte saiu de uma aplicação Java de terminal e virou um jogo gráfico com libGDX que roda no
+    desktop e no Android com o mesmo código, com contas, histórico e ranking global num servidor na nuvem.</p>
+  <p class="equipe"><b>Equipe:</b> João Pedro Nobre Sousa &amp; Paulo Levi Pontes Furtado</p>
+  <div class="botoes">
+    <a class="btn cheio" href="https://github.com/jpnobree/missao-marte-evo/releases">Baixar o jogo (Android e Windows) →</a>
+    <a class="btn vazio" href="https://github.com/jpnobree/missao-marte-evo">Repositório</a>
+  </div>
+</header>
+
+<section>
+  <div class="rotulo">Jogo</div>
+  <h2>Três modos de jogo</h2>
+  <p>O modo é escolhido no menu, junto com a dificuldade (Fácil, Médio ou Difícil) e o tamanho do setor.
+    Em todos: na <b>fase 1</b> a nave resgata 5 tripulantes; na <b>fase 2</b> volta à base <code>L</code>, e cada passo
+    gasta 1 de combustível.</p>
+  <div class="cards">
+    <div class="card">
+      <div class="rotulo">Mantido</div>
+      <h3>Clássico</h3>
+      <ul>
+        <li>O jogo por turnos da versão-base.</li>
+        <li>O inimigo patrulha em qualquer direção, ao acaso.</li>
+        <li>Asteroide ou inimigo: −1 vida, e a nave volta à casa anterior.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="rotulo">Corrigido</div>
+      <h3>Caçada</h3>
+      <ul>
+        <li>O inimigo persegue a nave: 1 casa a cada <b>2 turnos</b>, sem diagonal.</li>
+        <li>Ao bater na nave, é repelido para o canto mais longe dela.</li>
+        <li>Antes era impossível vencer (ver abaixo).</li>
+      </ul>
+    </div>
+    <div class="card destaque">
+      <div class="rotulo">Novo · melhoria</div>
+      <h3>Infinito</h3>
+      <ul>
+        <li>Cada pouso abre um <b>setor novo</b>, sorteado de novo.</li>
+        <li>As vidas que sobraram passam adiante; o combustível recomeça.</li>
+        <li>A cada 2 setores o nível sobe.</li>
+        <li>Vale a soma dos pontos dos setores concluídos.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="rotulo">Melhoria</div>
+  <h2>Como o Infinito aperta</h2>
+  <table>
+    <tr><th>Setores</th><th>Nível</th><th>Asteroides</th><th>Inimigos</th></tr>
+    <tr><td>1–2</td><td>1</td><td>os da dificuldade</td><td>1</td></tr>
+    <tr><td>3–4</td><td>2</td><td>+2</td><td>1</td></tr>
+    <tr><td>5–6</td><td>3</td><td>+4</td><td>2</td></tr>
+    <tr><td>7–8</td><td>4</td><td>+6</td><td>2</td></tr>
+  </table>
+  <p>A campanha acaba ao perder a última vida ou o combustível. Entrou sem mudar Clássico e Caçada:
+    usou os pontos de extensão <code>ModoDeJogo</code> e <code>PartidaService.povoar(nivel)</code>.</p>
+</section>
+
+<section>
+  <div class="rotulo">Correções medidas</div>
+  <h2>Antes de mudar, medir</h2>
+  <p>Um robô jogou <b>1.000 partidas</b> por combinação de dificuldade e tamanho de mapa para medir cada defeito antes
+    de corrigi-lo.</p>
+  <div class="barras">
+    <div class="barra"><span>Caçada, antes</span><div class="trilho"><i class="ruim" style="width:0%"></i></div><span>0 %</span></div>
+    <div class="barra"><span>Caçada, agora</span><div class="trilho"><i style="width:99%"></i></div><span>96–99,8 %</span></div>
+    <div class="barra"><span>Clássico</span><div class="trilho"><i style="width:99%"></i></div><span>~99 %</span></div>
+  </div>
+  <p style="margin-top:18px">Vitórias do robô. Na Caçada, o perseguidor andava na diagonal todo turno e, depois de bater,
+    voltava para a casa de um tripulante e ficava ali de guarda.</p>
+  <p>Na versão-base também havia <b>missões impossíveis</b> (asteroide em cima de passageiro, até 48 % das partidas
+    em mapa pequeno), passageiros fora do mapa e nave saindo do mapa. Tudo corrigido com teste.</p>
+</section>
+
+<section>
+  <div class="rotulo">Novo</div>
+  <h2>Nove rankings</h2>
+  <p>Há um Top 5 para cada <b>modo</b> e cada <b>dificuldade</b> (3 × 3), escolhidos na própria tela. Três abas:
+    <b>Local</b> (convidado, salvo no aparelho), <b>Global</b> (servidor) e <b>Meu histórico</b> (com conta).</p>
+  <div class="grade">
+    <div><b>Clássico</b>Fácil · Médio · Difícil</div>
+    <div><b>Caçada</b>Fácil · Médio · Difícil</div>
+    <div><b>Infinito</b>Fácil · Médio · Difícil</div>
+  </div>
+</section>
+
+<section>
+  <div class="rotulo">Mobile first</div>
+  <h2>Feito para o celular</h2>
+  <ul>
+    <li>Mundo virtual <b>1280×720</b> com <code>FitViewport</code>: a mesma tela em qualquer aparelho.</li>
+    <li>O <b>mapa ocupa quase toda a altura</b>; uma barra no topo mostra tripulantes, vidas, pontos e setor.</li>
+    <li><b>Direcional translúcido à esquerda</b>, que não esconde o mapa. Tocar no mapa também move a nave.</li>
+    <li>Avisos numa coluna à direita, fora do mapa.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="rotulo">Infraestrutura</div>
+  <h2>Servidor na nuvem</h2>
+  <table>
+    <tr><th></th><th>Desenvolvimento</th><th>Publicado</th></tr>
+    <tr><td>Onde roda</td><td>No PC (<code>:server:bootRun</code>)</td><td><b>Render</b>, em contêiner Docker</td></tr>
+    <tr><td>Banco</td><td>H2</td><td>PostgreSQL gerenciado</td></tr>
+    <tr><td>Celular online</td><td>Só na mesma rede</td><td>Qualquer rede, Wi-Fi ou dados</td></tr>
+  </table>
+  <p>Spring Boot com cadastro e login (senha guardada <b>só como hash BCrypt</b>, token aleatório), envio de partidas,
+    histórico e ranking filtrável por modo e dificuldade. A configuração (porta, banco) vem do ambiente, nunca do
+    código. O cliente chama o servidor sem travar a tela (<code>Gdx.net</code>) e só mostra
+    <i>Carregando servidor...</i> enquanto ele acorda.</p>
+</section>
+
+<section>
+  <div class="rotulo">Apresentação</div>
+  <h2>Rodar em outro computador</h2>
+  <ul>
+    <li><b>Android:</b> instale o <code>MissaoMarte.apk</code> (Android 8.0+). Ele já aponta para a nuvem.</li>
+    <li><b>Windows:</b> <code>MissaoMarte.jar</code> e <code>MissaoMarte.bat</code> na mesma pasta; dois cliques no
+      <code>.bat</code>. Precisa do Java 17 ou mais novo.</li>
+    <li><b>Console:</b> <code>./gradlew :console:run</code>, com as mesmas regras do jogo gráfico.</li>
+  </ul>
+  <div class="aviso">Abra o ranking global uns 2 minutos antes de apresentar, para o servidor gratuito acordar.</div>
+</section>
+
+<section>
+  <div class="rotulo">Por dentro</div>
+  <h2>Como foi feito</h2>
+  <table>
+    <tr><th>Módulo</th><th>Papel</th></tr>
+    <tr><td><code>domain</code></td><td>Regras em Java puro: <code>Missao</code>, <code>Nave</code>, <code>PartidaService</code>, ranking</td></tr>
+    <tr><td><code>core</code></td><td>Telas libGDX e lógica de tela testável sem janela</td></tr>
+    <tr><td><code>lwjgl3</code> / <code>android</code></td><td>Lançadores desktop e Android (~20 linhas cada)</td></tr>
+    <tr><td><code>console</code></td><td>Versão de texto</td></tr>
+    <tr><td><code>server</code></td><td>API REST Spring Boot, independente do jogo</td></tr>
+  </table>
+  <ul style="margin-top:18px">
+    <li><b>Regras fora das telas:</b> a tela só traduz toque ou tecla em comando e desenha o resultado
+      (<code>SessaoDeJogo</code>, GRASP Controller). Dois testes leem os <code>import</code>s e falham se o domínio
+      passar a depender de libGDX.</li>
+    <li><b>Repository + DIP:</b> <code>RankingRepository</code> com versões em arquivo (console) e em Preferences (libGDX).</li>
+    <li><b>Pure Fabrication:</b> <code>LayoutDoJogo</code> calcula posições e toques sem precisar de janela.</li>
+    <li><b>Open/Closed:</b> o Infinito entrou por <code>ModoDeJogo</code> e <code>PartidaService</code>.</li>
+  </ul>
+  <table style="margin-top:18px">
+    <tr><th>Verificação</th><th>Resultado</th></tr>
+    <tr><td>Testes do domínio (regras, ranking, Caçada, Infinito)</td><td class="num">54</td></tr>
+    <tr><td>Testes do core (layout, toque, sessão, sem libGDX)</td><td class="num">36</td></tr>
+    <tr><td>Testes do console (partidas roteirizadas)</td><td class="num">7</td></tr>
+    <tr><td>Testes do servidor (MockMvc + H2)</td><td class="num">8</td></tr>
+    <tr><td><code>./gradlew test</code></td><td class="num">105 · 0 falhas</td></tr>
+    <tr><td>Desktop, JAR fora do projeto, login e ranking no Render</td><td class="num">OK</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="rotulo">Limites</div>
+  <h2>O que saber</h2>
+  <ul>
+    <li>A pontuação é informada pelo próprio jogo, e o servidor não a confere.</li>
+    <li>O plano gratuito do Render hiberna sem uso (cerca de 1 min para acordar), e o PostgreSQL gratuito expira.</li>
+    <li>Partida feita offline fica só no ranking local; não é reenviada depois.</li>
+    <li>O APK é de debug: o Android pode avisar na instalação, e ele não serve para a Play Store.</li>
+    <li>Telas e lançadores não têm teste automatizado, porque dependem de OpenGL/Android.</li>
+  </ul>
+  <div class="links">
+    <a href="https://github.com/jpnobree/missao-marte-evo/blob/main/docs/tutorial.md">Tutorial completo</a>
+    <a href="https://github.com/jpnobree/missao-marte-evo/blob/main/docs/relatorio-tecnico.md">Relatório técnico</a>
+    <a href="https://github.com/users/jpnobree/projects/1">Quadro Kanban</a>
+    <a href="https://github.com/jpnobree/missao-marte-evo">Repositório</a>
+  </div>
+</section>
+
+<footer>Projeto e Arquitetura de Sistemas · UNIFOR · Missão Marte v1.1 · Dezembro de 2026</footer>
+</main>
+</body>
+</html>
